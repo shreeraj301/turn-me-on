@@ -43,4 +43,9 @@ Changes ship like this:
 | `docs/TOGGLE-STANDARD.md` | The craft bar every toggle has to clear |
 | `AGENTS.md` | Start here if you are an AI agent working on this repo |
 
+## Credits
+
+- Sound for Pull Cord and Living Tide: "Oculus Audio Pack 01" by [Oculus VR, LLC](https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), 2015, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Renamed, transcoded, cut, filtered, retuned and layered with synthesized resonance.
+- Speaker icons: [Phosphor Icons](https://phosphoricons.com), MIT.
+
 Designed and built by [Shreeraj Narwade](https://shreerajnarwade.com). Thanks for turning it on.

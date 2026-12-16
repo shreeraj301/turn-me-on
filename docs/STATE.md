@@ -6,11 +6,11 @@ The identity guide is in `brand/brand-kit.pdf`. The share image is option D, the
 
 ## Toggles and sound
 
-Paper Valley opens by default. The Feedback (speaker) control sits beside speed, decided by Shreeraj. Direct links use `#/toggle/slug` and `#/all`. Pull Cord and Living Tide have sound from Oculus Audio Pack 01, credited under CC BY 4.0 in Feedback. Supported phones also offer haptics.
+Paper Valley opens by default. Sound is one switch beside speed: on or off, no popup, fixed volume. It also controls haptics on phones that support them. Phosphor Regular speaker icons. Decided by Shreeraj. Direct links use `#/toggle/slug` and `#/all`. Pull Cord and Living Tide have sound from Oculus Audio Pack 01, credited under CC BY 4.0 in the README and page source, never on the site. Supported phones also offer haptics.
 
 ## States, shipped on main
 
-Main includes the taped 404, delayed startup, static no-script view, jammed recovery screen and offline return. The existing Feedback control has a drawing speaker icon and a spoken sound state. Vibration and optional audio failures stay local. Focus runs from the header through the switch to the bottom controls. See [review notes](STATES-REVIEW.md). Screenshots are kept locally, not in the repo.
+Main includes the taped 404, delayed startup, static no-script view, jammed recovery screen and offline return. Vibration and optional audio failures stay local. Focus runs from the header through the switch to the bottom controls. See [review notes](STATES-REVIEW.md). Screenshots are kept locally, not in the repo.
 
 The surrounding paper uses the live #F4F1E9 and the body text uses #201F1D. The identity guide specifies #F8F4EB and #100F0E. The loader caption uses 60% brand Ink for contrast. The approved Mobile C layout takes precedence over the open mobile question on page 6 of the kit.
 

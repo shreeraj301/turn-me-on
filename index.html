@@ -125,74 +125,12 @@ h1[data-face=Moon]{font-family:Moon,Serif;letter-spacing:-.05em}
 .soundControls{margin-left:auto;margin-right:clamp(3px,.85vw,18px);pointer-events:auto}
 #feel{position:relative;width:44px;height:44px}
 #feel>svg{width:clamp(22px,1.8vw,36px);height:auto}
-#feel :is(.mute,.waves){stroke-dasharray:1;stroke-dashoffset:0}
-#feel[data-on] .mute,#feel:not([data-on]) .waves{stroke-dashoffset:1.01;opacity:0}
-@media(prefers-reduced-motion:no-preference){
- #feel :is(.mute,.waves){transition:stroke-dashoffset .14s cubic-bezier(.28,.74,.24,1),opacity .1s ease}
- #feel[data-on] .outside{transition-delay:.04s}
-}
-#feel[data-touch]:after{content:"";position:absolute;right:4px;top:8px;width:5px;height:5px;border-radius:50%;background:currentColor}
-#feel[aria-expanded="true"]{background:var(--veil)}
-#preferences{
- --line:#3624121a;--filltrack:#45311f29;--muted:#635444;--signal:#c7351d;
- position:absolute;bottom:calc(100% + 10px);right:0;padding:10px 21px 18px;
- width:min(308px,100%);max-height:calc(100dvh - var(--bottom) - var(--st) - 52px);
- font:400 16px/1.35 Sans,system-ui,sans-serif;letter-spacing:-.018em;
- background:linear-gradient(#fffcf5f5,#f6eee1f2);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
- color:#261f18;border:1px solid #fff9;border-radius:20px;overflow:auto;overscroll-behavior:contain;
- box-shadow:inset 0 1px #fffe,0 2px 5px #2c180413,0 14px 60px -14px #3216094d;transform-origin:calc(100% - 68px) 100%
-}
-#solo[data-dark] #preferences{--line:#f0f2ff20;--muted:#babcd1;--filltrack:#e2e8ff38;--signal:#ff8066;color:#f4f3fd;background:linear-gradient(#282735f7,#181825ef);border-color:#fff1;box-shadow:inset 0 1px #ffffff15,0 15px 46px #0006}
-.panelTop,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px}
-.panelTop{border-bottom:1px solid var(--line);padding-bottom:5px;margin-bottom:5px}
-.panelTop h2{margin:0;font:400 24px/1.2 Serif,serif;letter-spacing:-.04em}
-#dismiss{margin-right:-11px}
-#preferences label{cursor:pointer}
-#preferences [role=switch]{width:48px;height:44px;}
-#preferences i{width:44px;height:26px;border-radius:30px;background:var(--filltrack);box-shadow:inset 0 1px 2px #0002;padding:3px;}
-#preferences i:after{content:"";display:block;width:20px;height:20px;border-radius:50%;background:linear-gradient(155deg,#fff,#fffcf6 70%,#ddd3c6);box-shadow:0 1px 3px #0004}
-#preferences [aria-checked=true] i{background:var(--signal)}
-#preferences [aria-checked=true] i:after{transform:translateX(18px)}
-.volume{min-height:25px}
-#percent{color:var(--muted);font:400 14px/1 Mono,monospace}
-#level{appearance:none;-webkit-appearance:none;cursor:pointer;display:block;height:39px;margin:0;width:100%;background:transparent;touch-action:none}
-#level::-webkit-slider-runnable-track{height:5px;border-radius:6px;background:linear-gradient(to right,currentColor var(--fill),var(--filltrack) var(--fill))}
-#level::-moz-range-track{height:5px;border-radius:6px;background:var(--filltrack)}
-#level::-moz-range-progress{height:5px;background:currentColor}
-#level{color:inherit}
-#level::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:19px;height:19px;border-radius:50%;background:currentColor;margin-top:-7px;box-shadow:0 2px 4px #0003}
-#level::-moz-range-thumb{width:19px;height:19px;border:0;border-radius:50%;background:currentColor}
-#preferences .note{border-top:1px solid var(--line);padding-top:13px;margin-top:5px;color:var(--muted);font-size:14px}
-#preferences details{margin-top:5px;font-size:13px;line-height:1.45}
-#preferences summary{cursor:pointer;display:inline-block;text-decoration:underline;text-underline-offset:3px;padding-block:3px}
-#preferences summary::-webkit-details-marker{display:none}
-#preferences .note p{margin:6px 0 0}
-#preferences .note a{display:inline;text-decoration:underline}
-@media(hover:hover){#feel:hover,#dismiss:hover{background:var(--veil)}}
-@media(prefers-reduced-motion:no-preference){
- #preferences{animation:lift .19s cubic-bezier(.2,.8,.3,1)}
- @keyframes lift{from{opacity:0;transform:translateY(6px) scale(.975)}to{opacity:1;transform:none}}
- #preferences i,#preferences i:after{transition:transform .2s cubic-bezier(.18,.85,.25,1),background-color .16s}
-}
-@media(max-width:480px){#preferences{width:auto;left:0}}
+#feel[data-on] .off,#feel:not([data-on]) .on{display:none}
+@media(hover:hover){#feel:hover{background:var(--veil)}}
 @media(max-width:370px){.soundControls{margin-right:0}#solo.phone #name{font-size:min(7vw,24px)}}
 .stage .poster{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
 #solo .tile[data-slug="pull-cord"] .switch{cursor:grab}
 #solo .tile[data-slug="pull-cord"] .switch:active{cursor:grabbing}
-#preferences{scrollbar-width:none}
-#preferences::-webkit-scrollbar{display:none}
-#feel[data-touch]:after{width:12px;height:2px;top:auto;bottom:5px;left:calc(50% - 6px);border-radius:1px;opacity:.78}
-@media(max-height:414px){
- #preferences{padding:6px 18px 10px;bottom:calc(100% + 4px);max-height:calc(100dvh - var(--bottom) - var(--st) - 35px)}
- #preferences .panelTop{min-height:42px;padding:0;margin:0}
- #preferences .panelTop h2{font-size:21px}
- #preferences .row:not(.volume){min-height:40px}
- #preferences .volume{min-height:19px}
- #preferences .note{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;margin-top:0;padding-top:5px;font-size:13px}
- #preferences details{margin:0}
- #level{height:33px}
-}
-
 .newSwitch .grip{min-width:44px;min-height:44px}
 .newSwitch .switch:focus-visible{outline:2px solid #d52618}
 .newSwitch[data-dark] .switch:focus-visible{outline-color:#ff7058}
@@ -318,7 +256,6 @@ html[data-failed] :is(#solo,#collection,#announce,#offline){display:none!importa
  background:var(--paper);color:var(--type);border:1px solid rgb(16 15 14 / .19);border-radius:24px;
  padding:10px 17px;width:max-content;max-width:calc(100% - 2 * max(12px,var(--sl),var(--sr)));text-align:center;
  box-shadow:0 1px 1px #100f0e0a,0 5px 18px #100f0e0d;pointer-events:none;text-wrap:balance}
-body:has(#preferences:not([hidden])) #offline{visibility:hidden}
 @media(max-width:960px),(max-height:440px){
  #offline{bottom:max(7%,calc(var(--sb) + 26px),calc(var(--sb) + min(6.3vh,56px)));transform:translate(-50%,0);margin-bottom:36px}
 }
@@ -466,10 +403,6 @@ body:has(#preferences:not([hidden])) #offline{visibility:hidden}
 #collection .open:focus-visible::after{
  content:"";position:absolute;inset:6px;outline:2px solid var(--ring);outline-offset:3px;pointer-events:none
 }
-#preferences #level{height:44px;border-radius:10px}
-#preferences summary{display:inline-flex;align-items:center;min-height:44px;border-radius:6px}
-#preferences .note a{display:inline-flex;min-width:44px;min-height:44px;align-items:center;border-radius:6px}
-#preferences .note p{margin:0}
 @media(forced-colors:active){
  :is(#solo,#collection) :focus-visible,#collection .open:focus-visible::after{outline-color:Highlight}
 }
@@ -505,22 +438,11 @@ document.getElementById('typefaces').remove();
   <footer class="base">
     <h1 id="name" aria-live="polite"></h1>
     <div class="soundControls">
-      <button type="button" id="feel" aria-label="Sound and haptics" aria-expanded="false" aria-controls="preferences">
-        <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M3 9.5h3.3L12 5v14l-5.7-4.5H3Z"/>
-          <path class="waves" pathLength="1" d="M15.5 9a4.6 4.6 0 0 1 0 6"/>
-          <path class="waves outside" pathLength="1" d="M18.5 6a8.7 8.7 0 0 1 0 12"/>
-          <path class="mute" pathLength="1" d="m16 15.5 5-7"/>
-        </svg>
+      <button type="button" id="feel" role="switch" aria-checked="false" aria-label="Sound" title="Sound off">
+        <svg class="off" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M192,152V104a8,8,0,0,1,16,0v48a8,8,0,0,1-16,0Zm40-72a8,8,0,0,0-8,8v80a8,8,0,0,0,16,0V88A8,8,0,0,0,232,80ZM221.92,210.62a8,8,0,1,1-11.84,10.76L168,175.09V224a8,8,0,0,1-12.91,6.31L85.25,176H40a16,16,0,0,1-16-16V96A16,16,0,0,1,40,80H81.55L50.08,45.38A8,8,0,0,1,61.92,34.62ZM152,157.49,96.1,96H40v64H88a7.94,7.94,0,0,1,4.91,1.69L152,207.64ZM125.06,69.31l26.94-21v58.47a8,8,0,0,0,16,0V32a8,8,0,0,0-12.91-6.31l-39.85,31a8,8,0,0,0,9.82,12.63Z"/></svg>
+        <svg class="on" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M163.51,24.81a8,8,0,0,0-8.42.88L85.25,80H40A16,16,0,0,0,24,96v64a16,16,0,0,0,16,16H85.25l69.84,54.31A8,8,0,0,0,168,224V32A8,8,0,0,0,163.51,24.81ZM152,207.64,92.91,161.69A7.94,7.94,0,0,0,88,160H40V96H88a7.94,7.94,0,0,0,4.91-1.69L152,48.36ZM208,104v48a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm32-16v80a8,8,0,0,1-16,0V88a8,8,0,0,1,16,0Z"/></svg>
       </button>
-      <div id="preferences" role="group" aria-label="Feedback settings" hidden>
-        <div class="panelTop"><h2>Feedback</h2><button id="dismiss" type="button" aria-label="Close settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12m0-12L6 18"/></svg></button></div>
-        <div class="row"><label for="sound">Sound</label><button type="button" id="sound" role="switch" aria-checked="false" aria-label="Sound"><i></i></button></div>
-        <div class="row volume"><label for="level">Volume</label><span id="percent">72%</span></div>
-        <input type="range" min="0" max="100" id="level" value="72">
-        <div class="row"><label for="haptic">Haptics</label><button type="button" id="haptic" role="switch" aria-checked="false" aria-label="Haptics"><i></i></button></div>
-        <div class="note">Pull Cord &amp; Living Tide <details><summary>Audio credits</summary><p>“Oculus Audio Pack 01” by <a href="https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/" target="_blank" rel="noopener noreferrer">Oculus VR, LLC</a> © 2015, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Renamed, transcoded, cut, filtered, retuned and layered with synthesized resonance.</p></details></div>
-      </div>
+      <!-- Sound credits (kept in source only): "Oculus Audio Pack 01" by Oculus VR, LLC, 2015, CC BY 4.0, https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ https://creativecommons.org/licenses/by/4.0/ . Renamed, transcoded, cut, filtered, retuned and layered with synthesized resonance. Icons: Phosphor Icons, MIT, https://phosphoricons.com -->
     </div>
     <button id="pace" type="button">1×</button>
   </footer>
@@ -709,54 +631,22 @@ const effects=(()=>{
    for(const v of voices)if(!owner||v.owner===owner)retire(v);
    if(!owner&&prefs.touch)vibrate(0)
  }
- const ctl=$('#feel'),panel=$('#preferences'),snd=$('#sound'),haptic=$('#haptic'),level=$('#level'),percent=$('#percent');
- function sync(){
-   const hasAudio=!!Context;
-   snd.disabled=!hasAudio;
-   haptic.parentElement.hidden=!vibration;
-   haptic.setAttribute('aria-checked',String(vibration&&prefs.touch));
-   const on=hasAudio&&prefs.audio&&prefs.volume>0;
-   snd.setAttribute('aria-checked',String(on));
-   ctl.toggleAttribute('data-on',on);ctl.toggleAttribute('data-touch',vibration&&prefs.touch);
-   const label=on?'Sound on':'Sound off';
-   ctl.title=label+' · Feedback settings';
-   ctl.setAttribute('aria-label',ctl.title);
-   snd.setAttribute('aria-label',label);
-   level.disabled=!hasAudio;
-   level.value=Math.round(100*prefs.volume);percent.textContent=level.value+'%';
-   level.style.setProperty('--fill',level.value+'%');
-   if(ctx&&bus)target(bus.gain,gain())
- }
- function hide(restore=false){
-   if(panel.hidden)return;
-   ctl.setAttribute('aria-expanded','false');panel.hidden=true;
-   if(restore)ctl.focus({preventScroll:true})
- }
- ctl.onclick=()=>{
-   if(!panel.hidden)return hide(true);
-   ctl.setAttribute('aria-expanded','true');panel.hidden=false;
-   (snd.disabled?$('#dismiss'):snd).focus({preventScroll:true})
- };
- $('#dismiss').onclick=()=>hide(true);
- document.addEventListener('pointerdown',e=>{if(!panel.contains(e.target)&&!ctl.contains(e.target))hide()},true);
- document.addEventListener('focusin',e=>{if(!panel.contains(e.target)&&!ctl.contains(e.target))hide()});
- panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();hide(true)}});
- snd.onclick=()=>{
-   prefs.audio=!(prefs.audio&&prefs.volume>0);if(!prefs.volume)prefs.volume=.65;
-   if(prefs.audio)unlock();else{quietWater();for(const v of voices)retire(v)}
-   sync();save()
- };
- haptic.onclick=()=>{
-   if(!vibration)return;
-   prefs.touch=!prefs.touch;
-   if(prefs.touch)pulse(11,true);else vibrate(0)
-   sync();save()
- };
- level.oninput=()=>{
-   prefs.volume=level.valueAsNumber/100;prefs.audio=prefs.volume>0;
-   if(prefs.audio)unlock();else{quietWater();for(const v of voices)retire(v)}
-   sync();save()
- };
+  const ctl=$('#feel');
+  prefs.volume=.72;prefs.touch=prefs.audio;
+  function sync(){
+    const on=!!Context&&prefs.audio;
+    ctl.disabled=!Context;
+    ctl.setAttribute('aria-checked',String(on));ctl.toggleAttribute('data-on',on);
+    ctl.title=on?'Sound on':'Sound off';
+    if(ctx&&bus)target(bus.gain,gain())
+  }
+  function hide(){}
+  // One switch for the whole feel layer: sound, and haptics where the phone supports them.
+  ctl.onclick=()=>{
+    prefs.audio=prefs.touch=!prefs.audio;
+    if(prefs.audio){unlock();pulse(11,true)}else{quietWater();for(const v of voices)retire(v);vibrate(0)}
+    sync();save()
+  };
  // Preserve taps and arrow keys for the settings while this panel has focus.
  for(const event of ['pointerdown','pointerup','keydown','click']){
    document.addEventListener(event,()=>{if(prefs.audio&&ctx?.state!=='running')unlock()},{capture:true,passive:true})
@@ -3396,7 +3286,7 @@ function show(next,direction=0,initial=false){
     if(old)old.release();
     setInk(next.tile?next.tile.hasAttribute('data-dark'):next.s.bright?!next.value:!!next.value);
     $('.soundControls').hidden=!next.s.physical&&!['lamp','jelly'].includes(next.s.model);
-    $('#preferences .note').hidden=!!next.s.physical;
+    
     $('#name').textContent=next.s.name;$('#name').dataset.face=next.s.face;
     document.title=next.s.name+' · Turn Me On';
     for(const [el,d] of [[$('#prev'),-1],[$('#next'),1]]){
@@ -3536,7 +3426,7 @@ document.addEventListener('keydown',e=>{
   if(document.documentElement.hasAttribute('data-starting'))return;
   if(e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented)return;
   const key=e.key.toLowerCase();
-  if(key==='escape'&&!$('#preferences').hidden){effects.hide(true);e.preventDefault();return}
+  
   if(e.target.closest?.('.soundControls')&&key!=='escape')return;
   const item=controllers.get(e.target.closest?.('.tile'));
   if(key==='escape'){

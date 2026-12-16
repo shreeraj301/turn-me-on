@@ -59,6 +59,8 @@ Run Pass A and Pass B from `docs/TOGGLE-STANDARD.md` on each of Needle Drop, Win
 - sound: no stuck, doubled or clipped voices when switching toggles mid-sound;
 - reduced motion: every new switch changes instantly.
 
+Also fix on phones: **First Kiss's two strings run behind the wordmark and "All toggles"** at 390 px wide (the header is correctly layered above them, but the lines cut through the lettering). Bring the hanging points inward on narrow screens, or let the strings start below the header band, so nothing crosses the header text. Check every switch that hangs from above (Pull Cord, First Kiss) at 320, 390 and 844 px.
+
 ## 4. Refine the jammed recovery screen
 
 The jam is the weakest state on the site.
@@ -70,7 +72,7 @@ The jam is the weakest state on the site.
 
 ## 5. Sound for the original switches
 
-Paper Valley, Split Flap, Aperture and Moonfold have no sound yet. Add it to the same standard as the new batch: engagement and release are distinct, sounds follow the physics, volume follows the slider, nothing plays before a gesture or with Sound off. If you use recorded samples, credit them in Feedback the way the Oculus pack is credited. Show the Feedback control on every switch once all have sound.
+Paper Valley, Split Flap, Aperture and Moonfold have no sound yet. Add it to the same standard as the new batch: engagement and release are distinct, sounds follow the physics, nothing plays before a gesture or with Sound off. If you use recorded samples, credit them in the README Credits section and in the page-source comment, never on the site. Show the sound switch on every toggle once all have sound.
 
 ## 6. Housekeeping
 

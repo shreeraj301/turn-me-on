@@ -36,8 +36,8 @@ Every toggle meets every row, tuned to its own weight and construction.
 | Accessible state | Real switch semantics with the current state announced. |
 | Reduced motion | Switches instantly with function intact. No slide, scale or bounce. |
 | Speed 1×, 0.5×, 0.25× | Correct at every speed. Finger tracking stays direct at every speed, only the free motion slows. |
-| Sound (when the toggle has it) | Plays only after a user gesture and only with Sound on. Engagement and release are distinct. Volume follows the slider. Credited if the source needs attribution. |
-| Haptics (when the toggle has it) | Short pulses on real mechanical events: engagement, detents, landing. Never continuous buzzing. Only on supporting devices with Haptics on. Silent no-op elsewhere. |
+| Sound (when the toggle has it) | Plays only after a user gesture and only with Sound on. Engagement and release are distinct. Volume is fixed. If the source needs attribution, credit it in the README and page source, never on the site. |
+| Haptics (when the toggle has it) | Short pulses on real mechanical events: engagement, detents, landing. Never continuous buzzing. Only on supporting devices, with the sound switch on (it controls both). Silent no-op elsewhere. |
 
 ## 3. Desktop and mobile
 
