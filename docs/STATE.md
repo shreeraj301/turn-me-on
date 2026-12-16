@@ -24,7 +24,14 @@ With reduced motion active, every switch changed checked state and lighting in b
 - Verify Vercel status, worker headers and a change across real deployments. The first visit without a connection or a cache is the browser's error page. The worker takes effect on a supported secure origin after a successful install. Local files operate independently.
 - Version the worker cache again if the cache-first brand or share images change. HTML refreshes from the network on each online navigation.
 
+## New switches, shipped on main
+
+A second batch joined the collection: Needle Drop, Window Seat, Test Pattern, Under Cover, Pop Up and First Kiss, each with synthesized sound. Merged onto the states build. Paper Valley remains the default.
+
 ## Next
+
+The full work list is in [NEXT-ROUND.md](NEXT-ROUND.md). In short: split the single file, finish Window Seat at night, full review of the new batch, refine the jam, sound for the original switches.
+
 
 1. Refine the jammed state: render the fracture in Blender from the wedge point and inside the rail, re-render the bead truly tipped, add a resist interaction with the 404's spring feel and a haptic pulse, use one track-mark rule across 404 and jam, restyle Try again as a quiet text link like Take me back.
 2. Reduce the initial transfer, working on main. The existing plan is to split the document, styles, scripts, WOFF2 fonts, images and on-demand audio. Carry offline support into that work.
