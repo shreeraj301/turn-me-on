@@ -11,11 +11,13 @@ Brand: `brand/brand-kit.pdf` (Kinetic Serif identity guide). Share image `og.png
 ## Scope change
 Sound and haptics are now in scope (the old brief said silent). Haptics planned for tonight.
 
+## Shipped
+- Sound for Pull Cord and Living Tide (Oculus Audio Pack 01, CC BY 4.0, credited in the Feedback panel). Haptics on supporting phones. Links to single toggles (#/toggle/slug, #/all). Opens on Paper Valley.
+
 ## Next
-1. Haptics.
-2. Sound.
+1. Split index.html into html, css, js, fonts (woff2), images and on-demand audio, on its own branch.
+2. Sound for the remaining toggles.
 3. Add new toggles.
-4. Split index.html into css, js and fonts once toggles start growing.
 
 ## Conventions
 - Commit message for a new toggle: `feat: add a new switch, handle with care`
