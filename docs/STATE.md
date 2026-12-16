@@ -12,7 +12,7 @@ Paper Valley opens by default. Sound is one switch beside speed: on or off, no p
 
 Main includes the taped 404, delayed startup, static no-script view, jammed recovery screen and offline return. The jam was refined: a truly tipped bead with a knurled side wall, a fracture rendered into the rail, a resist interaction with the 404's spring feel and a haptic pulse, and a quiet Try again link. Vibration and optional audio failures stay local. Focus runs from the header through the switch to the bottom controls. See [review notes](STATES-REVIEW.md). Screenshots are kept locally, not in the repo.
 
-The surrounding paper uses the live #F4F1E9 and the body text uses #201F1D. The identity guide specifies #F8F4EB and #100F0E. The loader caption uses 60% brand Ink for contrast. The approved Mobile C layout takes precedence over the open mobile question on page 6 of the kit.
+The surrounding paper uses the live #F4F1E9 and the body text uses #201F1D. The identity guide specifies #F8F4EB and #100F0E. The loader caption uses 60% brand Ink for contrast. The compact layout below replaces Mobile C and the open mobile question on page 6 of the kit.
 
 ### Motion and input
 
@@ -27,6 +27,10 @@ With reduced motion active, every switch changed checked state and lighting in b
 ## New switches, shipped on main
 
 A second batch joined the collection: Needle Drop, Window Seat, Test Pattern, Under Cover, Pop Up and First Kiss, each with synthesized sound. Merged onto the states build. Paper Valley remains the default.
+
+## Compact layout (phones and upright tablets)
+
+Decided 17 Dec 2026, replacing Mobile C. Applies to touch devices that are phones, or tablets held upright (width up to 1100 px). Single view: the title sits large under the header in the switch's own face, the object centres in the space below, sound and speed stay bottom right. All toggles: full-width bands with no names, one column on phones and two on upright tablets, each band sized to its object. Desktop and landscape layouts are unchanged.
 
 ## File structure
 
