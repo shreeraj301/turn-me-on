@@ -8,6 +8,11 @@ Brand: `brand/brand-kit.pdf` (Kinetic Serif identity guide). Share image `og.png
 - Page background is #F4F1E9 and text #201F1D. Kit Paper is #F8F4EB and Ink #100F0E. Very close; decide whether to match exactly.
 - Kit page 6 says the phone layout is open. Mobile C is approved, so the kit page is out of date.
 
+## Scope change
+Sound and haptics are now in scope (the old brief said silent). Haptics planned for tonight.
+
 ## Next
-1. Add new toggles.
-2. Split index.html into css, js and fonts once toggles start growing.
+1. Haptics.
+2. Sound.
+3. Add new toggles.
+4. Split index.html into css, js and fonts once toggles start growing.
