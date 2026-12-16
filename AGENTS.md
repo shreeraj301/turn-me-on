@@ -1,0 +1,46 @@
+# Read this first
+
+You are working on **Turn Me On**, a growing collection of tactile, physically believable switches. Live at https://turn-me-on.shreerajnarwade.com. Owner: Shreeraj Narwade, product designer.
+
+This is a craft piece, not a demo. Every pixel, every state and every interaction on this site is held to a premium standard. If what you are about to ship would look at home in a generic template, it is not done.
+
+## Required reading, in this order
+
+1. **`docs/TOGGLE-STANDARD.md`**: the quality bar for every toggle and how to review one. Not optional.
+2. **`docs/STATE.md`**: what is live, what is next, conventions.
+3. **`brand/brand-kit.pdf`**: the Kinetic Serif identity. Colours, type, sizes, motion rules.
+4. **`docs/STATES-SPEC.md`**: when working on 404, loading, offline, crash and other states.
+5. **`docs/history/`**: why things are the way they are. Context, not instructions.
+
+## The standard, in short
+
+- **Physical believability.** Materials respond to light like those materials. Mechanisms move the way they are built. Objects keep momentum after the finger leaves.
+- **Every state is an object.** A 404, a loader, a settings panel: each gets the same lighting world, materials and care as the toggles. Plain centred text is not a finished state.
+- **Pixel-exact layout.** Wordmark, margins and controls sit in exactly the same place on every screen. Off by 2 px is a bug. Check padding and spacing at every breakpoint.
+- **Motion with weight.** Interruptible, reversible, never snapping. In the wordmark and icon, only the slider bead moves.
+- **Accessible by default.** WCAG 2.2 AA contrast, visible focus, full keyboard path, 44 × 44 px targets, reduced motion respected.
+- **Self-contained.** No CDNs, external fonts, analytics or trackers.
+
+## Rules
+
+- Do not change existing toggles, artwork, physics or the locked desktop layout unless the task asks for it.
+- Never write a toggle count in copy. The collection keeps growing.
+- No em dashes and no emojis, in copy, comments or commit messages.
+- The voice is cheeky about something innocent: suggestive, never crude.
+- Never redraw the wordmark. Use the SVGs in `brand/`.
+- If the brand kit and the live site disagree, match the live site and say so.
+- If a decision changes how the product looks or behaves beyond your task, stop and ask.
+
+## Workflow
+
+1. Pull the latest `main` first. Never build on an old copy of `index.html`.
+2. Change it locally.
+3. Test on localhost (`npx serve .`, port 3000) at desktop and phone width. Run both review passes from `docs/TOGGLE-STANDARD.md` for anything you touched.
+4. Push to `main` only after that. Vercel deploys on push.
+5. Update `docs/STATE.md`: what shipped, what was skipped and why, what is next.
+
+Commit messages: `feat: add a new switch, handle with care` for a new toggle. Otherwise a short, plain sentence with a type prefix (`feat`, `fix`, `copy`, `docs`).
+
+## Reporting
+
+Say what you tested and how (emulator, real device, measured frame timing). Mark untested things as untested. Show screenshots, not adjectives.

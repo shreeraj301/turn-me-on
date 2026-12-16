@@ -40,5 +40,7 @@ Changes ship like this:
 | `brand/` | Kinetic Serif logo, icons and the identity guide |
 | `docs/STATE.md` | Where things stand and what's next |
 | `docs/history/` | Brief, decisions and lessons from the first version |
+| `docs/TOGGLE-STANDARD.md` | The craft bar every toggle has to clear |
+| `AGENTS.md` | Start here if you are an AI agent working on this repo |
 
 Designed and built by [Shreeraj Narwade](https://shreerajnarwade.com). Thanks for turning it on.
