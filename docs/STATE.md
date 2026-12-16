@@ -16,3 +16,6 @@ Sound and haptics are now in scope (the old brief said silent). Haptics planned 
 2. Sound.
 3. Add new toggles.
 4. Split index.html into css, js and fonts once toggles start growing.
+
+## Conventions
+- Commit message for a new toggle: `feat: add a new switch, handle with care`

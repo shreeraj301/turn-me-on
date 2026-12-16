@@ -1,39 +1,37 @@
 # Turn Me On
 
-A growing collection of switches with no purpose beyond being switched.
-All of them are very easy to turn on. Some like a gentle pull. Some like to take their time.
+Foreplay for people who care about easing curves.
 
 **[turn-me-on.shreerajnarwade.com](https://turn-me-on.shreerajnarwade.com)**
 
 ![Turn Me On](og.png)
 
-## How to play
+The name is a promise, and the promise is a switch. Turn Me On is a growing collection of tactile toggles that behave like real things, with weight, resistance and a satisfying finish. Slide a sun across a mountain valley, pull a lamp cord, twist a lens aperture open. Go on. Touch one.
 
-Tap a toggle to open it. Drag it to flip it. Hit **All toggles** to see the whole collection.
-Speed goes 1×, 0.5× and 0.25×, for people who like to take things slow.
+No sign-up and no tracking. Load it once and it works offline. Nobody needs to know how long you spent on the pull cord, hon.
 
-No sign-up. No tracking. Works offline once loaded, so nobody needs to know.
+## Go on, touch it
 
-## It keeps growing
+Tap a switch to open it, drag to flip it. Want them all laid out? Open All toggles. The speed control runs at 1×, 0.5× and 0.25×. Use 0.25× when you want to watch every frame, slowly, the way it deserves to be watched.
 
-New toggles get added regularly, and each one has its own title face and its own way
-of being turned on. Some of them are learning to make noise. Some will soon buzz in your hand.
-Come back often. They'll be waiting.
+## Still warming up
 
-## Run it locally
+More switches are on the way. So are sound and haptics, which means the next time you pull that cord, you'll hear it and feel it too. That def got you excited ;)
+
+## Take it home
 
     npx serve .
 
 Open http://localhost:3000. No build step. The whole thing lives in `index.html`,
 fonts and artwork included.
 
-## How changes ship
+Changes ship like this:
 
 1. Change it locally.
 2. Check it on localhost, desktop and phone width.
 3. Push to `main`. Vercel deploys it within a minute.
 
-## Folders
+## What's under the hood
 
 | Path | What it is |
 | --- | --- |
@@ -43,4 +41,4 @@ fonts and artwork included.
 | `docs/STATE.md` | Where things stand and what's next |
 | `docs/history/` | Brief, decisions and lessons from the first version |
 
-Made by [Shreeraj Narwade](https://shreerajnarwade.com).
+Designed and built by [Shreeraj Narwade](https://shreerajnarwade.com). Thanks for turning it on.
