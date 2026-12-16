@@ -6,7 +6,7 @@ The identity guide is in `brand/brand-kit.pdf`. The share image is option D, the
 
 ## Toggles and sound
 
-Paper Valley opens by default. Sound is one switch beside speed: on or off, no popup, fixed volume. It also controls haptics on phones that support them. Phosphor Regular speaker icons. Decided by Shreeraj. Direct links use `#/toggle/slug` and `#/all`. Pull Cord and Living Tide have sound from Oculus Audio Pack 01, credited under CC BY 4.0 in the README and page source, never on the site. Supported phones also offer haptics.
+Paper Valley opens by default. Sound is one switch beside speed: on or off, no popup, fixed volume. It also controls haptics on phones that support them. Phosphor Regular speaker icons. Decided by Shreeraj. Direct links use `#/toggle/slug` and `#/all`. Needle Drop, Aperture, Living Tide and Under Cover now use the reviewed recordings and mixes. Under Cover uses Canvas, the approved zipper. Pull Cord and parts of Living Tide retain samples from Oculus Audio Pack 01. See the README for sources and licenses. Recordings load on demand when sound is enabled. Paper Valley, Split Flap and Moonfold do not yet have sound. Supported phones also offer haptics.
 
 ## States, shipped on main
 
