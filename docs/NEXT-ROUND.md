@@ -8,37 +8,11 @@ Work list after the second batch of switches shipped (17 Dec 2026). Do these in 
 - **Paper Valley stays the default first screen.** Do not change the fallback in the router (`return found||items[0];`).
 - **Never commit review screenshots or review tools to the repo.** Keep them in a separate review package. Commit only site files and docs.
 
-## 1. Split the single file (do this first)
+## 1. Split the single file
 
-`index.html` is 7.26 MB and every batch adds about 2 MB. It is all base64 text inside one file: about 1.6 MB of CSS, several MB of JS, title fonts as TTF, every image as webp data, and the sound sample bank.
+Done (17 Dec 2026). `index.html` went from 7.56 MB to about 110 KB. Images, fonts, sound and the app script are separate, fingerprinted files. Images load only when a switch is shown. Sound samples load only when sound is switched on. Every switch renders pixel-identical to the single-file build.
 
-**Target structure, plain static files, no build step:**
-
-```
-index.html            markup only
-404.html              unchanged behaviour, shares css/fonts where it can
-sw.js
-css/app.css
-js/app.js             shared engine: router, input, physics, frame loop, effects
-js/toggles/<slug>.js  one file per switch: its spec and renderer
-fonts/*.woff2         convert every TTF to WOFF2, keep the same family names
-images/<slug>/*.webp  real files, not data URIs
-audio/samples.json    sample bank, fetched only when Sound is switched on
-```
-
-**Rules:**
-- A new switch should be one new file in `js/toggles/` plus its images, with no edits to the engine beyond registering it.
-- Load a switch's images when it is about to be shown, not all up front. The first screen must not wait for the whole collection.
-- Keep the loader, no-script, 404, jam and offline states working. Update `sw.js` so the split files work offline after one visit: network first for HTML, cache the CSS, JS, fonts and images of the switches the visitor has opened. Version the cache.
-- Update `vercel.json` headers: long cache (`immutable`) for fingerprinted assets if you fingerprint them, `no-cache` for `index.html` and `sw.js`.
-- Update `docs/STATES-SPEC.md`, `AGENTS.md` and `README.md` wherever they assume a single file.
-
-**Done when:**
-- Every switch renders pixel-identical to the current live build, both states, at 1440 × 900 and 390 × 844. Animated parts (water, particles) may differ only in moving elements. Show the comparison.
-- First visit on Slow 4G shows the first switch far sooner than today. Report bytes transferred before first paint and before the first switch is interactive, before and after.
-- Sound still plays on the first interaction after switching Sound on.
-- Offline after one visit still works. 404 still returns status 404.
-- Zero console errors, zero external requests.
+Still open from the original plan: one JS file per switch (`js/toggles/<slug>.js`). The engine and the switch renderers still share one script. Separate them so a new switch is one new file plus its images. Keep the content-hash naming.
 
 ## 2. Window Seat at night
 

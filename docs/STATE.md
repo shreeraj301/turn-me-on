@@ -28,13 +28,16 @@ With reduced motion active, every switch changed checked state and lighting in b
 
 A second batch joined the collection: Needle Drop, Window Seat, Test Pattern, Under Cover, Pop Up and First Kiss, each with synthesized sound. Merged onto the states build. Paper Valley remains the default.
 
+## File structure
+
+Split on 17 Dec 2026. `index.html` is about 110 KB. Fingerprinted files live in `js/`, `images/`, `fonts/` and `audio/`, cached for a year (`vercel.json`). The service worker caches the page, its fonts and script on install, and artwork as it is opened, so offline works after one visit for the switches already seen. On a 1.6 Mbps connection (uncompressed local test) the first switch became interactive after 9.3 s and 1.74 MB, against 38 s and 7.56 MB before.
+
 ## Next
 
-The full work list is in [NEXT-ROUND.md](NEXT-ROUND.md). In short: split the single file, finish Window Seat at night, full review of the new batch, sound for the original switches.
+The full work list is in [NEXT-ROUND.md](NEXT-ROUND.md). In short: one JS file per switch, finish Window Seat at night, full review of the new batch, sound for the original switches.
 
-1. Reduce the initial transfer, working on main. The existing plan is to split the document, styles, scripts, WOFF2 fonts, images and on-demand audio. Carry offline support into that work.
-2. Extend sound to the remaining switches.
-3. Add new switches using the [toggle standard](TOGGLE-STANDARD.md).
+1. Extend sound to the remaining switches.
+2. Add new switches using the [toggle standard](TOGGLE-STANDARD.md).
 
 ## Conventions
 

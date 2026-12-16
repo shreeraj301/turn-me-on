@@ -1,6 +1,6 @@
 'use strict';
 const prefix='turn-me-on-';
-const version=prefix+'states-1';
+const version=prefix+'split-1';
 const home=new URL('./',self.location).href;
 const returned=new Set();
 
@@ -13,7 +13,11 @@ self.addEventListener('install',event=>{
    const cache=await caches.open(version);
    const page=await fetch(home,{cache:'no-cache'});
    if(!valid(page))throw Error('Could not save the homepage');
-   await cache.put(home,page)
+   const html=await page.clone().text();
+   await cache.put(home,page);
+   // Fingerprinted files named by the page itself (fonts, script, interface images). Best effort.
+   const assets=[...new Set(html.match(/(?:images|fonts|audio|js)\/[A-Za-z0-9_.\/-]+\.(?:webp|woff2|js)/g)||[])];
+   await Promise.all(assets.map(a=>cache.add(new URL(a,home)).catch(()=>{})))
  })())
 });
 self.addEventListener('activate',event=>{
@@ -32,7 +36,7 @@ self.addEventListener('fetch',event=>{
  const req=event.request,url=new URL(req.url);
  if(req.method!=='GET'||url.origin!==self.location.origin||req.headers.has('range'))return;
  const documentRequest=req.mode==='navigate'&&['/','/index.html'].includes(url.pathname);
- const artwork=url.pathname==='/og.png'||url.pathname.startsWith('/brand/');
+ const artwork=url.pathname==='/og.png'||url.pathname.startsWith('/brand/')||/^\/(?:images|fonts|audio|js)\//.test(url.pathname);
  if(!documentRequest&&!artwork)return;
 
  // Send a good response immediately. A storage failure must not interrupt a live visit.

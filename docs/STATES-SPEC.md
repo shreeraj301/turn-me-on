@@ -20,7 +20,7 @@ The name is a double entendre. The voice is cheeky and suggestive about somethin
 1. **Do not change the existing toggles, their artwork, physics, gestures or the locked desktop layout.** You are adding states around the experience, not redesigning it.
 2. **Do not mention a toggle count anywhere.** New toggles are added all the time.
 3. **No em dashes** in copy, comments or commit messages. Use commas, colons or full stops. No emojis.
-4. **Keep it offline-capable and self-contained.** No CDNs, no external fonts, no analytics, no trackers. Anything new is either inline in `index.html` or a small sibling file in the repo root.
+4. **Keep it offline-capable and self-contained.** No CDNs, no external fonts, no analytics, no trackers. Anything new is either inline in `index.html` or a local file in the repo (see the content-hash rule in `AGENTS.md`).
 5. **Never invent brand assets.** Use the SVGs in `brand/` and the fonts already embedded in `index.html`. Do not redraw the wordmark.
 6. **Workflow:** branch, build, test on localhost (`npx serve .`, port 3000), screenshot every state at the sizes in section 6, then open a pull request or push to `main` only after every check in section 7 passes.
 7. **Commit style:** `feat: add a new switch, handle with care` for toggles. For this work use `feat(states): <what>` per state, one commit per state, written in plain sentences.

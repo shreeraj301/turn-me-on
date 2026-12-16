@@ -145,4 +145,4 @@ Ideas from the Halflight plan that are not confirmed as built. Check before star
 
 ## 10. Note for the file split
 
-Each toggle has its own renderer in the code (`valley`, `lamp`, `flap`, `jelly`, `lens`, `fan`). When `index.html` is split, these become one file per toggle, so a new toggle is one new file plus a catalogue entry.
+Each toggle has its own renderer in the code (`valley`, `lamp`, `flap`, `jelly`, `lens`, `fan`). When the app script is split per switch, these become one file per toggle, so a new toggle is one new file plus a catalogue entry.

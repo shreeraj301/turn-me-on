@@ -22,8 +22,7 @@ More switches are on the way. So are sound and haptics, which means the next tim
 
     npx serve .
 
-Open http://localhost:3000. No build step. The whole thing lives in `index.html`,
-fonts and artwork included.
+Open http://localhost:3000. No build step: plain static files, served as they are.
 
 Changes ship like this:
 
@@ -35,7 +34,13 @@ Changes ship like this:
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | The whole app |
+| `index.html` | Markup, critical styles and the startup, no-script and recovery states |
+| `js/` | The app: engine, switches and sound |
+| `images/` | Switch artwork (`art/`), grid posters (`posters/`) and interface images (`ui/`), loaded on demand |
+| `fonts/` | Title and interface faces as WOFF2 |
+| `audio/` | Sound sample bank, fetched only when sound is switched on |
+| `404.html` | The taped switch, fully self-contained |
+| `sw.js` | Offline support |
 | `og.png` | Share card |
 | `brand/` | Kinetic Serif logo, icons and the identity guide |
 | `docs/STATE.md` | Where things stand and what's next |

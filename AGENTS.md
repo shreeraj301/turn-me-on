@@ -33,7 +33,9 @@ This is a craft piece, not a demo. Every pixel, every state and every interactio
 
 ## Workflow
 
-1. Pull the latest `main` first. Never build on an old copy of `index.html`.
+1. Pull the latest `main` first. Never build on an old copy of the site.
+
+File names under `images/`, `fonts/`, `audio/` and `js/` carry a content hash (for example `app-1.42b3a87c93.js`) so browsers can cache them forever. If you change one of these files, rename it with its new hash and update every reference, or the change will never reach returning visitors. `index.html`, `404.html` and `sw.js` are never cached long, so they can change freely.
 2. Change it locally.
 3. Test on localhost (`npx serve .`, port 3000) at desktop and phone width. Run both review passes from `docs/TOGGLE-STANDARD.md` for anything you touched.
 4. Push to `main` only after that. Vercel deploys on push.
