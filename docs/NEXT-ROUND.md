@@ -61,14 +61,9 @@ Run Pass A and Pass B from `docs/TOGGLE-STANDARD.md` on each of Needle Drop, Win
 
 Also fix on phones: **First Kiss's two strings run behind the wordmark and "All toggles"** at 390 px wide (the header is correctly layered above them, but the lines cut through the lettering). Bring the hanging points inward on narrow screens, or let the strings start below the header band, so nothing crosses the header text. Check every switch that hangs from above (Pull Cord, First Kiss) at 320, 390 and 844 px.
 
-## 4. Refine the jammed recovery screen
+## 4. Jammed recovery screen
 
-The jam is the weakest state on the site.
-- The crack is flat white lines on a rendered object. Render the fracture with the object (Blender), starting at the point where the bead is wedged and staying inside the rail.
-- The bead reads as a squashed oval. Re-render it truly tipped, so its side wall and rim catch the key light.
-- It is the only state you cannot touch. Add a resist interaction with the same spring feel as the 404: it grinds a few pixels and stops dead, with a haptic pulse where supported.
-- Use one rule for track marks across the 404 and the jam (the 404 shows only On, the jam shows Off and On).
-- "Try again" is a loud red outline pill. Restyle it as a quiet text link matching "Take me back", keeping the 44 px target and focus behaviour.
+Done. One open point: the jam shows both Off and On marks on its track, the 404 shows only On. Pick one rule and apply it to both.
 
 ## 5. Sound for the original switches
 

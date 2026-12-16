@@ -10,7 +10,7 @@ Paper Valley opens by default. Sound is one switch beside speed: on or off, no p
 
 ## States, shipped on main
 
-Main includes the taped 404, delayed startup, static no-script view, jammed recovery screen and offline return. Vibration and optional audio failures stay local. Focus runs from the header through the switch to the bottom controls. See [review notes](STATES-REVIEW.md). Screenshots are kept locally, not in the repo.
+Main includes the taped 404, delayed startup, static no-script view, jammed recovery screen and offline return. The jam was refined: a truly tipped bead with a knurled side wall, a fracture rendered into the rail, a resist interaction with the 404's spring feel and a haptic pulse, and a quiet Try again link. Vibration and optional audio failures stay local. Focus runs from the header through the switch to the bottom controls. See [review notes](STATES-REVIEW.md). Screenshots are kept locally, not in the repo.
 
 The surrounding paper uses the live #F4F1E9 and the body text uses #201F1D. The identity guide specifies #F8F4EB and #100F0E. The loader caption uses 60% brand Ink for contrast. The approved Mobile C layout takes precedence over the open mobile question on page 6 of the kit.
 
@@ -30,13 +30,11 @@ A second batch joined the collection: Needle Drop, Window Seat, Test Pattern, Un
 
 ## Next
 
-The full work list is in [NEXT-ROUND.md](NEXT-ROUND.md). In short: split the single file, finish Window Seat at night, full review of the new batch, refine the jam, sound for the original switches.
+The full work list is in [NEXT-ROUND.md](NEXT-ROUND.md). In short: split the single file, finish Window Seat at night, full review of the new batch, sound for the original switches.
 
-
-1. Refine the jammed state: render the fracture in Blender from the wedge point and inside the rail, re-render the bead truly tipped, add a resist interaction with the 404's spring feel and a haptic pulse, use one track-mark rule across 404 and jam, restyle Try again as a quiet text link like Take me back.
-2. Reduce the initial transfer, working on main. The existing plan is to split the document, styles, scripts, WOFF2 fonts, images and on-demand audio. Carry offline support into that work.
-3. Extend sound to the remaining switches.
-4. Add new switches using the [toggle standard](TOGGLE-STANDARD.md).
+1. Reduce the initial transfer, working on main. The existing plan is to split the document, styles, scripts, WOFF2 fonts, images and on-demand audio. Carry offline support into that work.
+2. Extend sound to the remaining switches.
+3. Add new switches using the [toggle standard](TOGGLE-STANDARD.md).
 
 ## Conventions
 
