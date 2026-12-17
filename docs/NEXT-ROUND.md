@@ -2,6 +2,8 @@
 
 Work list after the second batch of switches shipped (17 Dec 2026). Do these in order. Read `AGENTS.md` and `docs/TOGGLE-STANDARD.md` first.
 
+**Status, 17 Dec:** items 1, 2, 4 and 5 shipped in the r18d merge (see STATE.md). Item 3 was reviewed in Chromium only; real phones and listening are still open.
+
 ## 0. Before you touch anything
 
 - **Pull the latest `main` and build on it.** The last two handovers were built on an old copy of `index.html` and had to be merged by hand. If your copy does not contain both the states work (`sw.js`, `404.html`, the jam screen) and the newest switches, stop and pull.

@@ -1,12 +1,16 @@
 # State
 
+## 17 December 2026: r18d merged
+
+Build B from the r18d review round, merged onto main by Claude. One module per switch in `js/toggles/`, stylesheet in `css/app.css`, per-switch image folders, renamed WOFF2 fonts. Window Seat has a drawn shade with city lights at night. First Kiss hangs from small ceiling mounts, so its cords no longer cross the header on phones. Jam screen rebuilt. On a simulated slow connection Paper Valley became usable at 5.1 s instead of 9.3 s (Chromium emulation only). Kept from main: README and agent rules, the switch name at the bottom left on phones and tablets, sound through the iPhone silent switch. Build A and the single-file preview were not merged; the review and evidence files stay outside the repo. Still open: real iOS and Android, listening to the new sounds, screen readers. The edition (`r18d`) must change together in HTML, CSS, module queries and the worker whenever a cached CSS or module file changes.
+
 **16 December 2026** · [Live site](https://turn-me-on.shreerajnarwade.com/) · Vercel with Cloudflare DNS, DNS-only CNAME · Alternate domain turn-me-on.vercel.app
 
 The identity guide is in `brand/brand-kit.pdf`. The share image is option D, the wordmark above Paper Valley at 1200 × 630.
 
 ## Toggles and sound
 
-Paper Valley opens by default. Sound is one switch beside speed: on or off, no popup, fixed volume. It also controls haptics on phones that support them. Phosphor Regular speaker icons. Decided by Shreeraj. On iPhone, sound plays even with the ring/silent switch on silent, because turning sound on is a deliberate choice (Audio Session API, Safari 17+). Direct links use `#/toggle/slug` and `#/all`. Needle Drop, Aperture, Living Tide and Under Cover now use the reviewed recordings and mixes. Under Cover uses Canvas, the approved zipper. Pull Cord and parts of Living Tide retain samples from Oculus Audio Pack 01. See the README for sources and licenses. Recordings load on demand when sound is enabled. Paper Valley, Split Flap and Moonfold do not yet have sound. Supported phones also offer haptics.
+Paper Valley opens by default. Sound is one switch beside speed: on or off, no popup, fixed volume. It also controls haptics on phones that support them. Phosphor Regular speaker icons. Decided by Shreeraj. On iPhone, sound plays even with the ring/silent switch on silent, because turning sound on is a deliberate choice (Audio Session API, Safari 17+). Direct links use `#/toggle/slug` and `#/all`. Needle Drop, Aperture, Living Tide and Under Cover now use the reviewed recordings and mixes. Under Cover uses Canvas, the approved zipper. Pull Cord and parts of Living Tide retain samples from Oculus Audio Pack 01. See the README for sources and licenses. Recordings load on demand when sound is enabled. Paper Valley, Split Flap and Moonfold have generated contact sounds from the r18d round (not yet listened to on a real phone). Supported phones also offer haptics.
 
 ## States, shipped on main
 

@@ -55,3 +55,9 @@ Commit messages: `feat: add a new switch, handle with care` for a new toggle. Ot
 ## Reporting
 
 Say what you tested and how (emulator, real device, measured frame timing). Mark untested things as untested. Show screenshots, not adjectives.
+
+## Module workflow
+
+Use the catalogue in `js/app.<hash>.js` and one module per slug in `js/toggles/`. A module exports a spec and a create(engine) factory. The factory owns the mechanism. It receives live canvas getters, state, clock, feedback and the scheduler. Register the name, module path and both preview paths. Preserve slug, initial pose, inversion and label. The default remains Paper Valley.
+
+New script, font and image names use the first ten hexadecimal characters of SHA-256. Audio banks retain their existing names and bytes from main. Use a new content hash when replacing a recording. Change dependencies first, update the module and poster maps, then the engine, HTML and worker references. Keep the edition in HTML, CSS, module queries and the worker synchronized. Test an old tab, a new tab and an offline reload. Use local HTTP at the root. The shipped tree runs without compilation.
