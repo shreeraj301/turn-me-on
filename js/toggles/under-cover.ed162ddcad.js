@@ -28,9 +28,9 @@ export const spec = {
     176
   ],
   "assets": {
-    "fabric": "/images/under-cover/fabric.71fc8518e3.webp?v=r18d",
-    "slide": "/images/under-cover/slide.450a6268a2.webp?v=r18d",
-    "landscape": "/images/window-seat/landscape.ea86cfd12e.webp?v=r18d"
+    "fabric": "/images/under-cover/fabric.71fc8518e3.webp?v=r18e",
+    "slide": "/images/under-cover/slide.450a6268a2.webp?v=r18e",
+    "landscape": "/images/window-seat/landscape.ea86cfd12e.webp?v=r18e"
   },
   "span": 1160,
   "phone": 1,

@@ -29,8 +29,8 @@ export const spec = {
     405
   ],
   "assets": {
-    "deck": "/images/needle-drop/deck.b9cb2de9a5.webp?v=r18d",
-    "tone": "/images/needle-drop/tone.361dabd49c.webp?v=r18d"
+    "deck": "/images/needle-drop/deck.b9cb2de9a5.webp?v=r18e",
+    "tone": "/images/needle-drop/tone.361dabd49c.webp?v=r18e"
   },
   "span": 1190,
   "phone": 0.945,

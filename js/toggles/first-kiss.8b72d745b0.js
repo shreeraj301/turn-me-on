@@ -39,10 +39,11 @@ export const spec = {
   "throwTime": 0.053,
   "fonts": [],
   "stageClass": "pair",
+  "tall": true,
   "sound": true
 };
 
-// Ported from the r18d craft build (build A): two constrained pendulums with
+// Ported from the r18e craft build (build A): two constrained pendulums with
 // independent grips, a gap-dependent magnet, a four-bar lock and a breakaway force.
 export function create(engine) {
   const { PI, abs, box, clamp, cos, dot, effects, fade, glow, grad, grain, group, horiz, line, max, metal, min, motion, oval, rad, rect, s, scope, sin, snap, sqrt, stage, stamp, state, tile, vert, wake } = engine;
@@ -62,11 +63,6 @@ export function create(engine) {
     const { sign, x, a } = o, px = 500 + sign * 162 + x, py = 183 - (320 - sqrt(320 * 320 - x * x));
     return { sign, px, py, angle: a, x: px - sign * 57.55 * cos(a) - 142 * sin(a), y: py - sign * 57.55 * sin(a) + 142 * cos(a) }
   }
-  const eyes = [-1, 1].map(() => {
-    const eye = document.createElement('i');
-    eye.setAttribute('aria-hidden', 'true'); eye.className = 'ferrule';
-    tile.append(eye); return eye
-  });
   function requestPair(on) {
     if (motion.matches) { state(on); engine.pos = +on; resetPair(on); impact(on ? 'join' : 'break', .9, 0, 1, 9); return }
     autoPair = +on; B.done = B.mute = false; wake()
@@ -177,13 +173,7 @@ export function create(engine) {
   }
   function draw() {
     const r = 157, b = B.lamp, c = engine.c;
-    // The cable runs from each pivot to a fixed ceiling eye. On phones the eye sits
-    // under the header; elsewhere the ceiling is the top of the screen.
-    const cutoff = parseFloat(tile.style.getPropertyValue('--header-limit')) || 0;
-    const width = stage.offsetWidth || 1000;
-    const stageTop = parseFloat(stage.style.getPropertyValue('--stage-top')) || 0;
-    const ceiling = -max(4, (stageTop - cutoff) * 1000 / width);
-    if (cutoff) eyes.forEach((eye, i) => eye.style.setProperty('--anchor', (i ? 1 : -1) * .162 * width + 'px'));
+    const ceiling = engine.ceiling, ext = engine.ext;
     const bodies = suspension.map(pose);
     const cx = (bodies[0].x + bodies[1].x) / 2, cy = (bodies[0].y + bodies[1].y) / 2;
     fade(b, () => { glow(cx, cy, 294, '#ff9127a6', .96); glow(cx, cy, 228, '#ffc95bc9') });
@@ -194,10 +184,6 @@ export function create(engine) {
       fade(b, () => glow(sx, 529, 158, '#ffbe5e8e', .101));
       const anchor = 500 + sign * 162;
       const rope = Math.atan2(anchor - px, py - ceiling), len = Math.hypot(anchor - px, py - ceiling);
-      // Above the canvas the cable continues as the stage's CSS cord, on the same line.
-      const exit = px + (anchor - px) * py / (py - ceiling);
-      stage.style.setProperty(sign < 0 ? '--lx' : '--rx', (exit * .1).toFixed(4) + '%');
-      stage.style.setProperty(sign < 0 ? '--la' : '--ra', rope.toFixed(5) + 'rad');
       group(px, py, () => {
         box(-5.2, -len - 1, 10.4, len - 19, 4, horiz(-5, 5, '#370a08', '#ac210c', '#f64b22', '#b62a10', '#681407', '#270304'));
         scope(() => {
@@ -217,6 +203,7 @@ export function create(engine) {
         line(-9, -24, 9, -24, '#fff3cb87', 1);
         dot(0, -9, 12, rad(-4, -15, 17, '#fff7d3', '#e0ad59', '#744019', '#251309'))
       }, rope);
+      if (ceiling > -ext + 1) { dot(anchor, ceiling, 10, '#341808'); dot(anchor, ceiling, 9, metal(anchor - 9, 18)); dot(anchor, ceiling, 5, '#4c1408') }
       group(x, y, () => {
         group(sign * 57.55, -142, () => {
           box(-15, -12, 30, 22, 4, metal(-15, 30), '#573410', .8);

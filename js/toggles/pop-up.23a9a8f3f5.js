@@ -27,9 +27,9 @@ export const spec = {
     225
   ],
   "assets": {
-    "mint": "/images/pop-up/mint.56232397d7.webp?v=r18d",
-    "knob": "/images/pop-up/knob.d6437e0ebe.webp?v=r18d",
-    "brioche": "/images/pop-up/brioche.01f04ef776.webp?v=r18d"
+    "mint": "/images/pop-up/mint.56232397d7.webp?v=r18e",
+    "knob": "/images/pop-up/knob.d6437e0ebe.webp?v=r18e",
+    "brioche": "/images/pop-up/brioche.01f04ef776.webp?v=r18e"
   },
   "span": 1190,
   "phone": 0.87,

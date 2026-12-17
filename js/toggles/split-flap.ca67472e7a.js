@@ -25,8 +25,8 @@ export const spec = {
   "throwTime": 0.064,
   "tilt": 1.85,
   "assets": {
-    "enamel": "/images/split-flap/enamel.5553576a5d.webp?v=r18d",
-    "enamelN": "/images/split-flap/enamelN.f627d329f8.webp?v=r18d"
+    "enamel": "/images/split-flap/enamel.5553576a5d.webp?v=r18e",
+    "enamelN": "/images/split-flap/enamelN.f627d329f8.webp?v=r18e"
   },
   "scale": 0.975,
   "cursor": "ns-resize",

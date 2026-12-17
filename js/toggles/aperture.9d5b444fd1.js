@@ -25,7 +25,7 @@ export const spec = {
   "throwTime": 0.062,
   "tilt": 3.2,
   "assets": {
-    "optics": "/images/aperture/optics.c9fd65cff3.webp?v=r18d"
+    "optics": "/images/aperture/optics.c9fd65cff3.webp?v=r18e"
   },
   "scale": 1.24,
   "cursor": "grab",

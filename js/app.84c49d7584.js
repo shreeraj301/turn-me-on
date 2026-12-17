@@ -3,18 +3,18 @@ let texture;
 // All positions are measured in the same 1000 × 600 space in both views.
 // Order is editorial. Stable slugs carry state and build the links.
 const modules={
-  "aperture": "/js/toggles/aperture.9d3b90bee5.js",
-  "first-kiss": "/js/toggles/first-kiss.ed2f381be9.js",
-  "living-tide": "/js/toggles/living-tide.22ec86d92e.js",
-  "moonfold": "/js/toggles/moonfold.8e6ef56c69.js",
-  "needle-drop": "/js/toggles/needle-drop.717ea6e1c2.js",
-  "paper-valley": "/js/toggles/paper-valley.b5cf39e948.js",
-  "pop-up": "/js/toggles/pop-up.98f94e010e.js",
-  "pull-cord": "/js/toggles/pull-cord.706cfd22d8.js",
-  "split-flap": "/js/toggles/split-flap.a8ef6a98ac.js",
-  "test-pattern": "/js/toggles/test-pattern.68e3f63f03.js",
-  "under-cover": "/js/toggles/under-cover.e346bc6286.js",
-  "window-seat": "/js/toggles/window-seat.19b0ad3741.js"
+  "aperture": "/js/toggles/aperture.9d5b444fd1.js",
+  "first-kiss": "/js/toggles/first-kiss.8b72d745b0.js",
+  "living-tide": "/js/toggles/living-tide.91d9b4ba06.js",
+  "moonfold": "/js/toggles/moonfold.5654402162.js",
+  "needle-drop": "/js/toggles/needle-drop.5a928f40e2.js",
+  "paper-valley": "/js/toggles/paper-valley.529bddee53.js",
+  "pop-up": "/js/toggles/pop-up.23a9a8f3f5.js",
+  "pull-cord": "/js/toggles/pull-cord.95a9435752.js",
+  "split-flap": "/js/toggles/split-flap.ca67472e7a.js",
+  "test-pattern": "/js/toggles/test-pattern.085f551143.js",
+  "under-cover": "/js/toggles/under-cover.ed162ddcad.js",
+  "window-seat": "/js/toggles/window-seat.be03cc16d5.js"
 };
 const posters={
   "split-flap": [
@@ -875,9 +875,13 @@ function gleam(x,y,w,h,r,q=.11){
 }
 
  // Drawing operations are bound to this canvas. Only the solver's coordinates are writable.
+ // Pendants draw past the stage, up to the ceiling, on a taller canvas (as in the craft build).
+ let ext=0,ceiling=-9;
  const mechanism=s.create({
   PI, TAU, abs, box, buffer, cache, clamp, color, cos, defaults, dot, ease, effects, fade, fill, floor, foot, gleam, gloss, glow, grad, grain, ground, group, horiz, item, line, lit, max, metal, min, mix, motion, oval, part, parts, path, plinth, poly, pow, rad, ramp, rect, rnd, round, s, scalarSpring, scope, shadow, sin, snap, sqrt, stage, stamp, star, state, stroke, thumb, tile, track, unshadow, vert, wake, write,
   get c(){return c}, set c(v){c=v},
+  get ext(){return ext},
+  get ceiling(){return ceiling},
   get dpr(){return dpr}, set dpr(v){dpr=v},
   get hoverX(){return hoverX},
   get hoverY(){return hoverY},
@@ -1010,7 +1014,7 @@ sw.onclick=e=>{if(e.detail===0){if(ready)toggle();else clickPending=!clickPendin
 
  const draw=mechanism.draw;
  function paint(){
-  c.setTransform(art.width/1000,0,0,art.height/600,0,0);defaults();c.clearRect(0,0,1000,600);
+  const sy=art.height/(600+2*ext);c.setTransform(art.width/1000,0,0,sy,0,ext*sy);defaults();c.clearRect(0,-ext,1000,600+2*ext);
   c.save();draw(clamp(raw),clock);c.restore()
  }
  function state(v){
@@ -1023,8 +1027,15 @@ sw.onclick=e=>{if(e.detail===0){if(ready)toggle();else clickPending=!clickPendin
   const cap=(navigator.deviceMemory||8)<=4?1.58:2.18;
   const target=min(cap,max(.35,w*max(1.15,window.devicePixelRatio||1)/1000));
   const aim=round(1000*target);
-  if(art.width!==aim){
-   dpr=target;art.width=aim;art.height=round(600*dpr);
+  if(s.tall){
+   ext=max(0,Math.ceil(((tile.clientHeight||600)*500/w)-300));
+   const tight=selected===item&&phone&&!clean&&W<H;
+   ceiling=-ext+(tight?min(ext+35,((parseFloat(solo.style.getPropertyValue('--top'))||50)+92)*1000/w):-9);
+   art.style.position='absolute';art.style.top=-ext/6+'%';art.style.height=(600+2*ext)/6+'%';
+  }
+  const canvasH=round((600+2*ext)*target);
+  if(art.width!==aim||art.height!==canvasH){
+   dpr=target;art.width=aim;art.height=canvasH;
    c=art.getContext('2d');cache.clear();dirty=true;prevt=-1
   }
   if(visible||!item.painted||dirty){frame(performance.now());item.painted=true;if(item.ready&&document.documentElement.hasAttribute("data-starting"))startup.painted(item)}
@@ -1194,10 +1205,7 @@ function register(entry,index){
         span=Math.min(W/columns*s.cell*1000/w,row*.81*1000/(h+24));
         center=row*.5-(y-300)*span/1000;
       }
-      if(s.multi&&big&&phone&&W<H&&!clean){
-        const clear=parseFloat(getComputedStyle(solo).getPropertyValue('--top'))+56;
-        this.tile.style.setProperty('--header-limit',clear+'px');
-      }else this.tile.style.removeProperty('--header-limit');
+      this.tile.style.removeProperty('--header-limit');
       this.stage.style.setProperty('--stage-top',(center-span*.3)+'px');
       this.stage.style.width=span+'px';this.stage.style.top=center+'px';
       this.span=span;
