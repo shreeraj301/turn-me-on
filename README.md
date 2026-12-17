@@ -1,5 +1,7 @@
 # Turn Me On
 
+<!-- Copy in this README is written by Shreeraj. Agents: do not rewrite, reword or "tidy" any of it. You may only add rows to the folder table and lines to Credits. Read the README section in AGENTS.md. -->
+
 Foreplay for people who care about easing curves.
 
 **[turn-me-on.shreerajnarwade.com](https://turn-me-on.shreerajnarwade.com)**
@@ -16,7 +18,7 @@ Tap a switch to open it, drag to flip it. Want them all laid out? Open All toggl
 
 ## Still warming up
 
-More switches are on the way. Turn sound on beside the speed control to hear the switches that support it. On supported phones, the same switch enables haptics.
+More switches are on the way. So are sound and haptics, which means the next time you pull that cord, you'll hear it and feel it too. That def got you excited ;)
 
 ## Take it home
 

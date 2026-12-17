@@ -31,6 +31,15 @@ This is a craft piece, not a demo. Every pixel, every state and every interactio
 - If the brand kit and the live site disagree, match the live site and say so.
 - If a decision changes how the product looks or behaves beyond your task, stop and ask.
 
+## The README is Shreeraj's copy
+
+The README's voice is deliberate and approved. Do not rewrite, reword, shorten, "clarify" or tidy any sentence in it, even if it is out of date or you think a plainer version helps.
+- You may add a row to the folder table when you add a folder.
+- You may add a line to Credits when you add an asset that needs attribution.
+- Anything else, including fixing something that has become untrue: write the change you think is needed in your report and ask. Do not commit it.
+
+The same applies to the GitHub About description.
+
 ## Workflow
 
 1. Pull the latest `main` first. Never build on an old copy of the site.
