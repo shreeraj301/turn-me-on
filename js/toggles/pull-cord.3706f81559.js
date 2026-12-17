@@ -6,7 +6,7 @@ export const spec = {
   "cast": "#fff79cef",
   "bounds": [
     500,
-    301,
+    292,
     556,
     522,
     108
@@ -39,7 +39,7 @@ export const spec = {
   "phone": 0.85,
   "cell": 0.74,
   "fonts": [],
-  "tall": true,
+  "stageClass": "cord",
   "hanging": true,
   "castY": 258,
   "castSize": 251,
@@ -49,7 +49,6 @@ export const spec = {
 
 export function create(engine) {
   const { PI, TAU, abs, box, clamp, color, dot, ease, effects, fade, floor, gloss, glow, grad, group, horiz, line, lit, max, metal, min, mix, motion, oval, path, pow, rad, ramp, rect, rnd, s, scope, sin, snap, sqrt, stamp, state, stroke, thumb, vert, wake } = engine;
-  let weave;
   let dragX = 0, dragY = 0, releaseT = -9, cord = 0, cordV = 0, toss = 0;
   let swing = 0, omega = 0, chainX = 0, chainV = 0;
   let flex = 0, flexV = 0, heat = 1, bob = 0, bobV = 0, weightRoll = 0, rollV = 0;
@@ -116,13 +115,10 @@ export function create(engine) {
     }
     // Chain pivot stays on the underside of the shade. A sideways release imparts torque.
         const tgt = engine.down ? clamp(engine.down.weight + dragX + swing * 420, -128, 128) : 0;
-    // Project angular gravity and centripetal acceleration onto the horizontal axis.
-    const length=158+cord, z=sqrt(max(1,length*length-chainX*chainX));
-    const free=-10900*chainX*z/(length*length)-chainX*(chainV/z)**2-3.45*chainV;
-    chainV += (engine.down ? (tgt-chainX)*2430-85*chainV : free)*h;
+    chainV += ((tgt - chainX) * (engine.down ? 2430 : 70) - chainV * (engine.down ? 85 : 3.92)) * h;
     chainX = clamp(chainX + chainV * h, -136, 136);
     const force = engine.down ? .00065 * -chainX + cord * .00032 : 0;
-    omega += (38 * (force - sin(swing)) - omega * 3.36 + chainV * .0006) * h;
+    omega += (43 * (force - swing) - omega * 3.36 + chainV * .0006) * h;
     swing = clamp(swing + omega * h, -.1, .1);
     flexV += (205 * (.024 * -chainV + omega * 12 - flex) - flexV * 10) * h;
     flex = clamp(flex + flexV * h, -19, 19);
@@ -188,7 +184,7 @@ export function create(engine) {
   }
   function scheduleNext() {
     const moving = abs(cord) + abs(cordV) + abs(engine.velocity) + abs(engine.hoverX - engine.fx) + abs(engine.hoverY - engine.fy) + abs(engine.hot - engine.hover) + abs(+!!engine.down - engine.press) > .0001 || !engine.down && (engine.pos !== engine.goal || bodiesMoving()) || engine.down;
-    moving ? wake() : engine.selected===engine.item && wake(48);
+    moving ? wake() : engine.selected===engine.item && heat > 0 && wake(41);
   }
   function pressButton() {
     releaseT = engine.clock;
@@ -266,52 +262,10 @@ export function create(engine) {
   };
 
 // 02 · The dome and the brass pull are separate pendulums.
-  // The braid repeats every four picks. Alternate which yarn passes over the crossing.
-  function flexCord(top, bottom, width, copper, bend, phase) {
-    if (!weave) {
-      const canvas=engine.buffer(48,96), ctx=canvas.getContext('2d');
-      ctx.lineCap='round';
-      for(let row=-3;row<12;row++) for(let col=-2;col<=6;col++){
-        const dir=(col+row)%2?1:-1;
-        for(const [dy,w,ink] of [[0,10,'#14070596'],[-1,7,copper?'#d44622':'#554742'],[-3,2,'#ffddab93'],[0,1,'#240a0866']]){
-          ctx.strokeStyle=ink;ctx.lineWidth=w;ctx.beginPath();
-          ctx.moveTo(col*12-6,row*12-dir*6+dy);
-          ctx.quadraticCurveTo(col*12,row*12+dy-2,col*12+6,row*12+dir*6+dy);
-          ctx.stroke();
-        }
-      }
-      weave=engine.c.createPattern(canvas,'repeat');
-    }
-    const w=width/2, mid=(top+bottom)/2, k=width/48;
-    const contour=new Path2D();
-    contour.moveTo(-w,top); contour.quadraticCurveTo(-w+bend,mid,-w,bottom);
-    contour.lineTo(w,bottom); contour.quadraticCurveTo(w+bend,mid,w,top);
-    scope(()=>{
-      engine.c.clip(contour);
-      rect(-width,top,width*2,bottom-top,copper?'#771704':'#251f23');
-      scope(()=>{
-        engine.c.translate(0,bottom);engine.c.scale(k,k);
-        rect(-52,(top-bottom)/k,104,(bottom-top)/k,weave);
-      });
-      rect(-width,top,width*2,bottom-top,horiz(-w,w,'#120607f7','#21081058',copper?'#ff733737':'#fce7c321','#230b1242','#130810c9','#130608'));
-      const x=-w*.35+phase;
-      rect(-width,top,width*2,bottom-top,grad(x-4,top,x+4,top+.013,'#fff0','#ffdfb646','#fff0'));
-      rect(-width,bottom-21,width*2,21,vert(bottom-21,bottom,'#16070200','#160702c4'));
-    });
-  }
-  function screw(x,y,r){
-    dot(x,y,r+.9,'#28150c');
-    dot(x,y,r,grad(x-r,y-r,x+r,y+r,'#ffeeae','#b37939','#6e3b18','#fff5be'));
-    line(x-r*.73,y+r*.42,x+r*.73,y-r*.42,'#331914',r*.48);
-  }
-
 function lamp(p,t){
- const live=engine.selected===engine.item&&!motion.matches;
- if(!live)t=0;
- const breeze=live?.0028*sin(t*1.46)+.0013*sin(t*2.36):0;
  const on=thumb?1-p:heat,dark=1-on;
- const swingAngle=thumb?0:swing+breeze,weight=thumb?0:chainX-1.4*sin(t*1.48);
- const L=158+(thumb?0:max(-9,cord)+engine.press*4+bob);
+ const swingAngle=thumb?0:swing,weight=thumb?0:chainX;
+ const L=173+(thumb?0:max(-9,cord)+engine.press*4+bob);
  const red=(x,y)=>color(x,y,dark);
  group(500,0,()=>group(-500,0,()=>fade(on,()=>{
   glow(500,353,389,'#ffae47c6',.611);
@@ -328,42 +282,21 @@ function lamp(p,t){
   })
  })),swingAngle);
 
- // Tension straightens the middle of the flex. Both ends stay pinned.
- const span=engine.ext+90;
- group(500-52*sin(swingAngle),52,()=>{
-   flexCord(-span,0,16,false,1.5*sin(.7*t)+swingAngle*25,engine.hoverX*2);
- },Math.atan2(52*sin(swingAngle),span));
  group(500,0,()=>{
   group(-500,0,()=>{
-
-   const y=309,x=648;
+   rect(493,-5,14,66,horiz(493,507,'#181314','#41363a','#130e12','#281f20'));
+   for(let i=0;i<16;i++)line(494,4*i,506,4*i-5,'#ffffff14',1.55);
+   const y=288,x=648;
    const bow=thumb?0:flex;
    // The pull moves along a curved chain, with length conserved through its swing.
    const vlen=sqrt(max(1,L*L-weight*weight-4.5*bow*bow));
    const chain=u=>[x+weight*u-bow*sin(PI*u)+rattle*5*sin(u*TAU*1.8)*sin(PI*u),y+vlen*u];
    const [bx,by]=chain(1);
-   scope(()=>{
-     // Clip the baked diffuser and restore the back lip across the opening.
-     const cutout=new Path2D('M198 0H802V440H198Z M410 315V438H590V315Z');
-     engine.c.clip(cutout,'evenodd');
-     lit('shade',217,23,566,414,dark);
-   });
-   oval(500,324,262,46,rad(494,306,269,red('fff4c8','877167'),red('ffda94','534847'),red('f1964f','282334')),red('ffc97a','312331'),1);
-   path('M238 324C240 383 760 387 762 324',null,vert(324,372,'#47161888',red('be5628','311722')),3);
-   path('M243 324C246 379 754 382 757 324',null,red('fff2b6','957667'),1.4);
-   // A two-piece gland with a recessed slotted set screw above the lock ring.
-   oval(500,80,51,7,'#220b0980');
-   for(const [y,w,h] of [[31,22,17],[41,38,20],[61,32,12],[71,80,8],[78,91,5]]){
-     box(500-w/2,y,w,h,3,metal(500-w/2,w),'#381708',1);
-     line(502-w/2,y+1,498+w/2,y+1,'#fff5c2bd',1);
-   }
-   screw(506,51,5);
-   for(let i=0;i<4;i++)line(484,63+i*2,516,62+i*2,'#432214bf',1);
-   for(let i=-38;i<=38;i+=2)line(500+i,73,500+i-.6,77,'#48200a80',.84);
+   lit('shade',217,23,566,414,dark);
    // The pull casts an oblique moving shadow inside the shade, never on top of the rim.
    fade(on*.61,()=>{
-    const e=chain(.29);
-    path('M650 309L'+(e[0]+39)+' 357L'+(e[0]+27)+' 360L646 309Z',vert(289,359,'#66301283','#9b572400'))
+    const e=chain(.36);
+    path('M650 288L'+(e[0]+39)+' 357L'+(e[0]+27)+' 360L646 288Z',vert(289,359,'#66301283','#9b572400'))
    });
    // Stippled vitreous enamel, rolled lip and high strip reflections.
    const shift=engine.hoverX*29-280*swingAngle;
@@ -390,66 +323,63 @@ function lamp(p,t){
     })
    });
    path('M232 313C265 256 732 252 771 310',null,grad(263,279,736,274,'#ffe7b638','#ffdb9a82','#ffdf9700','#ffffff49'),1.29);
-   // Rolled enamel, with tiny losses exposing the dark base coat.
-   for(const [x,y,w] of [[317,280,7],[325,279,2],[685,280,4],[739,297,6],[263,298,3]]){
-     line(x,y+1,x+w,y,'#ffddb177',2);
-     line(x,y,x+w*.75,y-1,'#341712be',1.6);
-   }
-   // The reflector seen through the outer wall bends upwards at the edge.
-   group(500,346,()=>{
-     engine.c.clip(new Path2D('M-89 -61Q0 -70 89 -61V85H-89Z'));
-     scope(()=>{
-       dot(0,0,81);engine.c.clip();
-       rect(-83,-68,166,151,rad(-19,-21,119,'#ffffff08','#7eafd817','#ccedff59'));
-       path('M-81 -40Q0 -67 81 -40L81 1Q0 48 -81 1Z',vert(-60,26,red('ffe8a6','96816b'),red('ffc75d','67534a')),red('c76330','261821'),2);
-       path('M-81 2Q0 51 81 2',null,'#ffecb292',1.35);
-       fade(.55,()=>glow(0,5,89,red('ffbb39','142441')));
-       // Fused stem, exhaust tip, lead-in wires and a central support.
-       box(-29,-75,58,22,6,metal(-29,58),'#532918',1.5);
-       for(let i=0;i<3;i++)line(-27,-66+i*4,27,-68+i*4,'#311807a6',2);
-       path('M-17 -53Q-9 -47 -10 -21L-15 -15Q0 -10 15 -15L10 -21Q9 -47 17 -53Z',horiz(-16,16,'#edf5ffb0','#301d204d','#fff7e969','#31263880','#ffffff9e'),'#ffefd9aa',1.2);
-       box(-3,-25,6,28,3,'#e5f7ff47','#fff9e39a',1);
-       for(const d of [-1,1]){
-         line(d*6,-49,d*6,-17,'#473423',1.6);
-         line(d*6,-17,d*40,19,'#362425',2.1);
-         line(d*6-1,-17,d*40-1,19,'#ffe8aa',.8);
-         line(0,0,d*17,32,'#392321',1.3);
-         line(0,0,d*16,32,'#fff4c2',.65);
-       }
-       line(0,-2,0,7,'#3a2115',1.6);
-       const inc=thumb?on:filament;
-       const coil=new Path2D();
-       coil.moveTo(-40,19);
-       for(let j=1;j<=192;j++){
-         const f=j/192,xx=f*80-40,ax=abs(xx);
-         coil.lineTo(xx,(ax<17?7+ax*25/17:32-(ax-17)*13/23)+1.46*sin(80*PI*f));
-       }
-       stroke('#3a150d',2.5,coil);
-       stroke('#ae775c',1,coil);
-       fade(clamp(inc*3),()=>{
-         const hot=inc<.45?color('8e2008','ff8022',inc/.45):color('ff8022','fffde3',(inc-.45)/.55);
-         fade(inc,()=>{glow(0,21,72,'#ff7b13c9',.83);glow(0,19,49,'#ffd34692',.58)});
-         stroke('#ff620c45',11,coil);stroke('#ff952a98',5,coil);stroke(hot,2.36,coil);
-       });
-       dot(0,0,81,rad(0,0,81,[0,'#fff0'],[.77,'#fff0'],[.9,'#0a0b1c39'],[.97,'#c2e1f33c'],[1,'#f2faff92']));
-       group(shift*.18,0,()=>{
-         path('M-67 -24Q-80 15 -49 48Q-70 11 -59 -22Z',vert(-22,48,'#fff7e989','#fffef7cb','#fff0'));
-         path('M55 -39Q76 -21 69 15L62 6Q64 -16 48 -33Z',vert(-40,15,'#fffcdf29','#f3faffbf','#fff0'));
-         path('M-46 51Q-14 78 40 57Q-7 84 -46 51', '#fffce88c');
-         oval(-54,-19,2,5,'#ffffefd8');
-       });
-       fade(on,()=>{glow(0,61,43,'#ffb9398b',.18);glow(13,-29,72,'#ffba4e57')});
+   for(let j=0;j<6;j++)line(485,54+j*3.1,515,53+j*3.1,horiz(485,515,'#37211c43','#ffdda76f','#0003'),.78);
+   scope(()=>{
+    dot(500,332,81.4);engine.c.clip();engine.c.clip(new Path2D("M405 283Q501 276 595 283V422H405Z"));rect(412,278,176,136,vert(278,414,'#2615274b','#0000','#ffedd913'));
+    group(500,332,()=>{
+     fade(.96,()=>dot(0,0,82,rad(-12,7,91,'#fff6da00',[.74,'#f0fcff00'],'#adceff39')));
+           // Frosted gas envelope, a glass stem and coiled tungsten on two lead wires.
+      const inc=thumb?on:filament;
+      fade(.54*(1-on)+.08,()=>{
+        path('M-9 -59L-9 -29Q-9 -21 -14 -17L14 -17Q9 -21 9 -29L9 -59Z',vert(-51,-16,'#281928b0','#9797ae35','#98a5bb75'),'#cbcfea46',1);
+        path('M-6 -48L-6 -25L-10 -21M3 -46L3 -23',null,'#fff7e640',.95);
+        for(let i of [-1,1]){
+          const x=i*7;
+          line(x,-24,i*26,3,'#1f141b9c',1.8);line(x-.67,-24,i*26-.67,3,'#ffdda450',.8)
+        }
+      });
+      const coil=new Path2D();
+      for(let m=0;m<=84;m++){
+        const x=m/84,xx=x*52-26,yy=3+5.75*sin(PI*x)+1.65*sin(x*42*PI);
+        m===0?coil.moveTo(xx,yy):coil.lineTo(xx,yy)
+      }
+      stroke('#61433173',1.18,coil);
+      fade(pow(inc,.56),()=>{
+        glow(0,9,70,'#ff8228a9',.72);
+        glow(0,8,49,'#ffedaedb',.6);
+        glow(0,6,40,'#fffce9e1',.4);
+        stroke('#ffa32bc6',4.7,coil);stroke('#fffbe8',2.05,coil)
+      });
+      scope(()=>{
+        engine.c.globalCompositeOperation='screen';
+        fade(pow(inc,.59),()=>{
+          glow(0,6,63,'#fff0b6eb',.68);
+          glow(0,7,44,'#ffffff',.38)
+        })
+      });
+      // As the glass dims the exposed coil remains amber for a fraction of a second.
+      const ember=clamp(4*(on-inc))*(1-on);
+      fade(ember,()=>{
+       glow(0,6,39,'#ff611054',.31);stroke('#ed5017',2.4,coil);stroke('#ffba4c',1.25,coil)
+      });
+      const flare=clamp(inc-on);
+      fade(flare,()=>glow(0,7,83,'#ff7329c6',.7));
+      path('M-57 39C-31 83 30 77 57 43Q10 89 -57 39Z',horiz(-57,57,'#ffefcd00','#fff8eb86','#ffefcd00'));
+      path('M44 -39Q78 -12 68 22Q70 2 54 -17Z',vert(-39,22,'#d9eeff04','#e5f4ff4c','#fff4ca0c'));
+fade(.24+dark*.24,()=>path('M-67 -12Q-72 35 -34 55Q-65 31 -62 -15Z',vert(-17,56,'#eaffff1a','#fff9de','#ffe9bc00')));
+     fade(.21+.47*dark,()=>{
+      dot(0,0,76,null,grad(-59,-38,61,59,'#fffcdbb0','#fff0','#ecd2be57'),1.25);
+      oval(-37+shift*.22,38,13,3.4,'#ffffe43e')
      });
-     dot(0,0,81,null,vert(-80,81,'#fff1cb38','#fff8d5a3','#2c1c2185','#ffffda'),1.8);
+     gloss(0,0,79,.32)
+    })
    });
-   // Front lip occludes the top of the lamp.
-   path('M399 281Q500 271 601 281L601 285Q500 276 399 285Z',vert(275,285,red('982906','170b15'),red('ffcb70','98674f')));
+   fade(on,()=>{
+    glow(500,346,161,'#ffbd3f72');glow(500,366,121,'#fff8c0b6');
+    glow(500,350,85,'#fffefac2')
+   });
    fade(.3*abs(engine.hoverX),()=>glow(415+engine.hoverX*53,198,89,'#ffddd2a8',.37));
-   oval(x,y-12,26,9,'#1c0e0966');
-   box(x-18,y-21,36,17,5,metal(x-18,36),'#371b13',1);
-   screw(x+7,y-13,3.8);
-   box(x-10,y-5,20,11,3,metal(x-10,20),'#432217',1);
-   oval(x,y+5,7,2.5,'#110700cc');box(x-3.8,y-1,7.6,9,1.5,metal(x-3.8,7.6));engine.c.beginPath();engine.c.moveTo(x,y+5);
+   oval(x,y+2,6,2.5,'#110700aa');box(x-3.8,y-1,7.6,9,1.5,metal(x-3.8,7.6));engine.c.beginPath();engine.c.moveTo(x,y+5);
    for(let j=1;j<=32;j++)engine.c.lineTo(...chain(j/32));stroke(red('985516','98674f'),1.65);
    const cnt=L/6.32;
    for(let j=1;j<cnt-.36;j++){

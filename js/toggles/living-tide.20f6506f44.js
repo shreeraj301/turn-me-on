@@ -61,9 +61,7 @@ export function create(engine) {
     curl:sin(i*2.3), depth:4+3*sin(i*.67)
   }));
   // Height of the skirt above the glass is limited by available depth.
-  const supported=p=>ramp(p,.018,.345);
-  // Fast power stroke, elastic refill, then the coast before the next stroke.
-  const strokeAt=q=>ramp(q,0,.22)*(1-ramp(q,.22,.71));
+  const supported=p=>ramp(p,.015,.325);
   const restingY=p=>min(471-18*ramp(p,0,.38),486-340*p+118+15*p);
   let collapse=1-supported(engine.pos), sagSpeed=0;
   let dragX = 0, dragY = 0, releaseT = -9, cord = 0, cordV = 0, toss = 0;
@@ -191,10 +189,8 @@ export function create(engine) {
       H[j] = clamp(H[j] + V[j] * h, -31, 31);
     }
     // Bell contraction drives a short thrust, then a longer glide. The fringe trails its body.
-        swim = (swim+h*(.42+.065*water+.085*flowEnergy)*supported(water))%1;
-    const pulse=strokeAt(swim);
-    const jet=ramp(swim,.035,.17)*(1-ramp(swim,.17,.31));
-    const recovery=ramp(swim,.41,.58)*(1-ramp(swim,.58,.76));
+        swim += h * (1.92 + .28 * water + flowEnergy * .51);
+    const pulse = sin(swim);
     bulgeV += (79 * -bulge - bulgeV * 6.9) * h;
     bulge = clamp(bulge + bulgeV * h, -.45, .48);
     // Loss of support propagates from the margin to the dome. Recovery
@@ -202,12 +198,12 @@ export function create(engine) {
     const loss=1-supported(water);
     sagSpeed+=((loss-collapse)*(loss>collapse?415:225)-sagSpeed*28)*h;
     collapse=clamp(collapse+h*sagSpeed);
-    const fx = engine.hoverX * 36 + 25 * sin(engine.clock * .69) + waterTheta * 122 + swirl;
-    fishV += (17 * (fx * (1-collapse) - fishX) - fishV * 5.25) * h;
+    const fx = engine.hoverX * 42 + 25 * sin(engine.clock * .69) + waterTheta * 122 + swirl;
+    fishV += (17 * (fx * (1-.89*collapse) - fishX) - fishV * 5.25) * h;
     fishX = clamp(fishX + fishV * h, -77, 77);
-    const height=restingY(water)-388+(-5*pulse+6*cos(swim*PI*2)+waveHeight(500+fishX)*.34)*(1-collapse);
-    fishW+=((height-fishY)*53-10*fishW-(786*jet+219*recovery)*(1-collapse))*h;
-    fishY=clamp(fishY+fishW*h,-147,89);
+    const height=restingY(water)-388+(7*pulse+waveHeight(500+fishX)*.34)*(1-collapse);
+    fishW+=((height-fishY)*71-14*fishW-96*max(0,-pulse)**3*(1-collapse))*h;
+    fishY=clamp(fishY+fishW*h,-139,89);
     if(fishY>=89)fishW=min(0,fishW);
     bodyLight = snap(bodyLight, water, 5.23, h);
     stream[0] = clamp(.31 * -fishV + waterTheta * 126 + swirl * .78, -49, 49);
@@ -308,7 +304,6 @@ export function create(engine) {
   function scheduleNext() {
     const moving = abs(cord) + abs(cordV) + abs(engine.velocity) + abs(engine.hoverX - engine.fx) + abs(engine.hoverY - engine.fy) + abs(engine.hot - engine.hover) + abs(+!!engine.down - engine.press) > .0001 || !engine.down && (engine.pos !== levelState.at || bodiesMoving()) || engine.down;
     if(moving || engine.selected===item && (levelState.at>0 || abs(fishW)+abs(sagSpeed)>.04))wake();
-    else if(engine.selected===item)wake(80);
   }
   function pressButton() {
     releaseT = engine.clock;
@@ -390,7 +385,6 @@ export function create(engine) {
 
 // 04 · A solved wave travels across the glass. Surface and tentacles have different inertia.
 function jelly(p,t){
- if(motion.matches||engine.selected!==item)t=0;
  const small=compact.matches||engine.dpr<.65;
  const fillLevel=thumb?p:clamp(water,-.017,1.017),lum=thumb?p:clamp(bodyLight);
  const k=ramp(fillLevel,.12,.915),tide=thumb?0:waterTheta+engine.hoverX*.015,f=(a,b)=>color(a,b,k);
@@ -496,153 +490,185 @@ for(let i=0;i<(small?82:149);i++){
     glow(ax,493,154,'#10365d9b',.102);
     glow(ax-12,486,110,'#763b2b94',.074);
   });
-  const c=engine.c, free=1-limp, neon=ramp(lum,.09,.88);
-  const beat=motion.matches||engine.selected!==item?0:strokeAt(swim);
-  const pinch=free*clamp(beat+bulge*.42);
-  const radius=100-19*pinch+32*limp;
-  const depth=25+5*free-9*pinch;
-  const crown=62+16*pinch-56*limp;
-  const tilt=free*(.084*sin(phase)-engine.hoverX*.084+fishV*.0011);
-  const gleam=engine.hoverX*6+2.8*sin(t*.73);
-  const tissue=(a,b)=>{
-    const x=parseInt(a,16),y=parseInt(b,16);
-    return '#'+[16,8,0].map(k=>round(mix(x>>k&255,y>>k&255,neon)).toString(16).padStart(2,'0')).join('');
-  };
-  // The last film spreads past the stranded bell. No active contractions on the glass.
-  fade(limp,()=>{
-   oval(ax,481,155,21,vert(460,501,'#84d7d535','#13abd085','#fff9ea96'),'#efffffaa',1.3);
-   glow(ax,485,146,'#46234491',.124);
-   group(ax,481,()=>{
-    path('M-146 -6Q-157 1 -119 7M31 19Q103 17 132 9',null,'#fffbeaaf',1.75);
-    for(let i=0;i<11;i++){
-     const x=sin(i*3.8)*140,y=11+6*sin(i*8);
-     oval(x,y,2+i%4,1.6,'#50767583','#f5fffbab',.73);
+  const breathe=.79*sin(swim)+.21*sin(2*swim+.73)-bulge*.77,stretch=thumb?0:clamp(-fishW*.0009,-.151,.156);
+  const neon=ramp(lum,.19,.92);
+  const tissue=(a,b)=>color(a,b,neon);
+  // Once a strand touches the floor, pay out the unused length sideways.
+  // The rounded tank corners lift the outer coils. Long arms land first.
+  const free=1-limp;
+  const scale=1+.025*lum;
+  const c=engine.c;
+  function strandPoint(x,y,i,edge=0){
+    const o=origins[i],base=(493-ay)/scale-o.offset;
+    const tail=max(0,y-base);
+    if(!tail){c.lineTo(x+edge,y);return}
+    {
+      const curl=tail*.123+i*2.3;
+      x+=o.side*(tail*o.reach+8*(sin(curl)-o.curl));
+      y=base-o.depth*(1-cos(tail*.14))-.045*tail;
+      const corner=max(0,abs(ax-500+x)-99);
+      y-=corner*corner/167;
     }
-   });
-  });
+    const turn=edge?ramp(tail,0,11):0;
+    c.lineTo(x+edge*(1-turn),y+edge*o.side*turn*.65);
+  }
   group(ax,ay,()=>{
-    // Convert unused strand length to a loop at the local tank floor.
-    function point(x,y,i,edge=0){
-      const o=origins[i],floorY=493-ay-o.offset-tilt*x;
-      const loose=max(0,y-floorY);
-      if(loose){
-        x+=o.side*(loose*o.reach*.74+10*(sin(loose*.118+i*2.3)-o.curl));
-        y=floorY-o.depth*(1-cos(loose*.153))-.024*loose;
-        y-=max(0,abs(ax-500+x)-105)**2/137;
+   const r=rnd(466);
+   // Thin marginal tentacles, staggered by their attachment on the bell.
+   const trails=[vert(0,162,tissue('ffd774','90f2ff'),tissue('fa8b69','f7acff'),'#ffe1f300'),vert(0,165,'#fffad1','#fff2edad','#f7fcff00')];
+   const strands=small?28:47,steps=small?18:28;
+   for(let i=0;i<strands;i++){
+    const b=(r()-.5)*(146+58*limp),s=r()*5,m=44+r()*125;
+    engine.c.beginPath();engine.c.moveTo(b,4);
+    for(let j=1;j<=steps;j++){
+     const v=j/steps,d=v*m,lag=round(23*v);
+     const px=b*(1-v*.32)+v*free*(18*sin(s+d*.047-2.3*t)+14*sin(v*4.9-t*2)+stream[lag]*(.6+.55*m/169));
+     strandPoint(px,4+d*(1+stretch*.37)+plume[lag]*v,i)
+    }
+    stroke(trails[i%2],(small?.58:.37)+.95*r())
+   }
+   // A separate seed keeps the long arms in place across rotation.
+   const armSeed=rnd(239);
+   // Frilled oral arms, lit through translucent tissue.
+   for(let i=0;i<5;i++){
+    let start=(i*13-26)*(1+limp*.7);
+    const len=114+armSeed()*38;
+    const strand=vert(0,len,'#fffde4',tissue('ff815d','f39dff'),'#fff0');
+    engine.c.beginPath();
+    for(let j=0;j<=128;j+=small?2:1){
+     const q=j<65?j/64:2-j/64,u=q*len;
+     let curl=sin(t*2-u*.12+i*1.21),twine=sin(u*.5-t*3+i*.9);
+     let px=start+(curl*7+twine*3.2+12*sin(u*.065-t*1.79)*q+stream[round(q*22)]*q*.94)*free+limp*5*sin(u*.12+i);
+     strandPoint(px,u*(1+stretch*.66)+plume[round(q*23)]*q*.76,i,(j<65?1:-1)*(8+4*twine*free)*(1-q*.82))
+    }
+    engine.c.closePath();fade(.63,()=>fill(strand));stroke(strand,.96)
+   }
+   // A transparent scalloped bell with curved meridians and a refracting edge.
+   // The freely swimming shell is a cached plate. In the shallows its
+   // weight spreads over a changing footprint with a wet double rim.
+   const folded=ramp(limp,0,.085);
+   fade(1-folded,()=>group(0,0,()=>{
+    const shell=n=>{
+     const col=(l,d)=>n?d:l;
+     const r=rnd(4851);
+     oval(0,6,83,20,rad(0,4,84,col('#ffdab4','#f7bef3'),col('#ea5f43','#992098'),col('#a233397d','#5b1a8fb8')),col('#ffb984','#cca4ff'),1.6);
+     const bell=new Path2D('M-88 5C-88 -48 -53 -84 -8 -85C45 -87 87 -59 88 5');
+     for(let j=0;j<16;j++){let x=88-11*j,y=6+10*sin(j*PI/16);bell.quadraticCurveTo(x-5.5,y+7,x-11,y)}bell.closePath();
+     fill(rad(-15,-59,107,...(n?['#ffdaff','#ef72f0cb','#8733c4ae','#68dbffda']:['#fff8b5','#ffb447ed','#ee4929cb','#fcb061ee'])),bell);
+     scope(()=>{
+      engine.c.clip(bell);
+      for(let i=-15;i<=15;i++){
+       const b=sin(i*.103)*88;
+       engine.c.beginPath();engine.c.moveTo(0,-83);engine.c.bezierCurveTo(b*.79,-75,b*1.1,-36,b,16);stroke('#fff8eb60',i%3?.6:1.37)
       }
-      const turn=ramp(loose,0,13);
-      c.lineTo(x+edge*(1-turn),y+edge*o.side*turn*.56);
-    }
-    const r=rnd(466);
-    const strand=vert(-8,158,'#e5faffb9',tissue('bd7478','e7acff')+'b5','#c2ebff16');
-    const count=small?32:46;
-    for(let i=0;i<count;i++){
-      const a=(i+.26*r())*2*PI/count;
-      const root=cos(a)*radius*.974, reach=44+69*r(),offset=depth*sin(a)*.75;
-      const k=r()*6, speed=1.09+r()*.49;
-      c.beginPath();
-      for(let j=0;j<=18;j++){
-        const v=j/18,u=reach*v,lag=round(v*23);
-        const dx=stream[lag]+12*sin(u*.071-t*speed+k)+10*cos(v*4.8-t*1.81);
-        const x=root*(1-.24*v*free)+v*free*dx+limp*v*12*sin(i);
-        point(x,offset+u+v*plume[lag],i);
+      for(let j=0;j<630;j++){
+       const x=r()*184-92,y=r()*103-83,sz=.27+r()**4*1.76;
+       dot(x,y,sz,j%4?'#fff8de77':'#ffffffe0')
       }
-      stroke(i%4?strand:'#fffce494',.59+r()*.79);
+      glow(-32,-59,38,'#ffffff76',.43);glow(9,12,103,'#ccffffad',.092);
+      for(let i=0;i<33;i++){
+       let x=-88+i*5.5;
+       oval(x,10+6*sin(PI*i/32),2,6,'#fff7ff88')
+      }
+      grain(-90,-88,180,113,.24)
+     });
+     stroke('#fff5ead4',1.63,bell);
+     path('M-74 -32Q-52 -74 -11 -76Q-49 -66 -62 -34Q-74 -27 -74 -32Z','#fffdf9a3')
+    };
+    if(neon<.999)stamp('bell',-96,-92,192,131,()=>shell(false));
+    stamp('bellN',-96,-92,192,131,()=>shell(true),0,0,neon);
+    // Four internal canals are visible through the bell. Emission runs from the apex to the margin.
+    fade(.15+.28*neon+.22*flowEnergy,()=>{
+      glow(-3,-18,82,neon>.55?'#f084ffb7':'#ff852279',.56)
+    });
+    fade(.58,()=>{
+     for(let j=0;j<4;j++)group((j-1.5)*22,-32+4*sin(PI*j/3),()=>{
+      const ink=tissue('ffe897','d0efff');
+      path('M-4 7C-23 -9 4 -24 10 -10Q18 5 2 9Q12 -13 2 -11Q-8 -9 -4 7Z',ink);
+      path('M0 7Q-2 -2 5 -8',null,'#fff6e398',1.3)
+     },(j-1.5)*.34)
+    });
+    fade(.29+.57*neon,()=>{
+     for(let i=0;i<13;i++){
+      const u=i/12;
+      const x=sin((u-.5)*2.44)*84,y=5+13*sin(u*PI);
+      const phi=(t*.57+u*.17)%1;
+      glow(x,y,5+3*sin(t*2.8+i),neon>.54?'#64edffb7':'#ffed9ca6',.82);
+      fade(sin(PI*phi),()=>dot(x*sin(1.57*phi),-80+(80+y)*phi,1.6,'#fffdf4ef'))
+     }
+    })
+   },0,1+.088*breathe-stretch*.23,1-.129*breathe+stretch*.36));
+   fade(folded,()=>{
+    const spread=88+29*limp+7*free*breathe;
+    const crown=85-54*limp-10*breathe*free;
+    const lean=clamp(fishV*.046+waterTheta*16,-6,6)-11*limp;
+    const top=x=>{
+      const a=x/spread;
+      const roll=limp*(4*sin(10*a+.8)+2.6*sin(17*a-.7)+6*a);
+      return 5-(crown+5)*Math.pow(max(0,1-a*a),.49+.41*limp)+roll*(1-a*a);
+    };
+    const rim=x=>5+(1-(x/spread)**2)*(10+sin(x*.34)*2.4+limp*(3*sin(x*.12+1)-5));
+    const skin=new Path2D();
+    for(let j=0;j<=64;j++){
+     const x=spread*(j/32-1);
+     skin.lineTo(x+lean*(1-(x/spread)**2),top(x));
     }
-    // Four oral arms. Each frill winds around a delayed centreline.
-    for(let i=0;i<4;i++){
-      const root=(i-1.5)*(18+14*limp),len=135+20*sin(i*4.7);
-      const tint=vert(-20,len,'#fffbdace',tissue('cd726b','ffa5ef')+'ba','#e8f8ff23');
-      const N=small?34:60;
-      const side=(j,sign)=>{
-        const v=j/N,u=len*v,lag=round(v*23);
-        const twist=sin(.127*u-1.86*t*free+i*1.62);
-        const frill=sin(u*.52+i+twist*2-t*free*1.6);
-        const x=root+free*((9*twist+frill*2)*v+stream[lag]*v+13*v*sin(v*5.3-t*1.2+i))+limp*7*sin(u*.11+i);
-        point(x,-11+u+plume[lag]*v,i,sign*(9+5*twist+3*frill)*(1-.87*v));
-      };
-      c.beginPath();
-      for(let j=0;j<=N;j++)side(j,1);
-      for(let j=N;j>=0;j--)side(j,-1);
-      c.closePath();fill(tint);stroke('#fff5f794',.88);
-      c.beginPath();for(let j=0;j<=N;j++)side(j,.13);
-      stroke('#fffbe1ba',1.32);
+    for(let j=64;j>=0;j--){
+     const x=spread*(j/32-1);
+     skin.lineTo(x,rim(x))
     }
-    // One shell all the way to the floor. Project the dome and folded lip separately.
-    const skin=new Path2D(),edge=new Path2D();
-    const rim=(u,a)=>depth*sin(a)+1.05*sin(24*a+free*t)+limp*(2.3*cos(11*a)+3*u);
-    for(let i=0;i<=96;i++){
-      const a=i*PI/48,u=cos(a);
-      const upper=i>48, fold=limp*(2.6*sin(7*a)+2*cos(13*a));
-      const x=(radius+fold)*u;
-      const y=rim(u,a)-(upper?crown*(-sin(a))**1.48:0);
-      skin.lineTo(x,y);edge.lineTo(x,rim(u,a));
-    }
-    skin.closePath();edge.closePath();
-    fill(vert(-depth,depth,tissue('905478','7235ad')+'64','#a6edff48',tissue('c49a87','9646c7')+'89'),edge);
-    stroke('#e8fdffab',1.46,edge);
-    const top=-crown-depth, mid=(top+depth)*.5;
-    fill(vert(top,depth,'#fff9f3c2',tissue('d3bbd5','bc8bfc')+'91',tissue('b5809a','703cb4')+'7a','#a4f7ff8c','#fffaecc9'),skin);
+    skin.closePath();
+    oval(0,7,spread-4,11,vert(-5,18,'#ffd7a1ad','#9d3733c4','#fda4568a'),'#ffdeb7c9',1.1);
+    fill(vert(-crown,17,'#fff0b1e8','#fdb057e8','#ef6842d2','#cd4336cf','#ffdfafb8'),skin);
     scope(()=>{
-      c.clip(skin);
-      // Branching radial canals terminate in a ring canal. Stay registered to the tissue.
-      group(0,mid,()=>{
-        stamp('aurelia',-110,-64,220,128,()=>{
-          const seed=rnd(426);
-          for(let j=0;j<32;j++){
-            const a=j*PI/16+.033*sin(j*2.23), x=104*cos(a), y=60*sin(a);
-            const vein=new Path2D();
-            vein.moveTo(x*.21,y*.18);
-            vein.bezierCurveTo(.43*x-y*.09,.45*y+x*.032,x*.81+y*.07,y*.74-x*.023,x,y);
-            if(j%2===0)for(const side of [-1,1]){
-              vein.moveTo(.55*x,.54*y);
-              vein.quadraticCurveTo(.72*x-y*.12*side,.74*y+x*.055*side,103*cos(a+.089*side),61*sin(a+.089*side));
-            }
-            stroke('#7546874a',2.2,vein);stroke(j%2?'#fff5e755':'#fff8e48b',j%2?.64:1,vein);
-          }
-          for(let j=0;j<510;j++){
-            const x=seed()*214-107,y=seed()*122-61;
-            dot(x,y,.18+seed()**5*1.21,j%3?'#fff9ef90':'#98669859');
-          }
-          grain(-106,-61,212,122,.18);
-        });
-      },0,radius/100,(depth-mid)/59);
-      // Horseshoe gonads surround the central stomach in a foreshortened plane.
-      group(-7*limp,mid-3,()=>{
-        glow(0,0,69,tissue('ffebb0','f5c1ff')+'7c');
-        for(let i=0;i<4;i++)group(0,0,()=>{
-          const loop=new Path2D('M-5 -9C-21 -12 -23 -34 -7 -41C16 -50 26 -18 7 -10C15 -21 11 -36 -2 -32C-12 -29 -12 -16 -5 -9Z');
-          fill(tissue('a76a65','bc639c')+'bf',loop);
-          stroke(tissue('ffddb0','ffaed8'),3.2,loop);
-          stroke('#fff9e688',.89,loop);
-          for(let j=0;j<12;j++){
-            const a=j*.36-3.59;
-            dot(14*cos(a),-25+13*sin(a),.91,'#fff7d38c');
-          }
-        },i*PI/2+.43+.083*sin(i*4)+.06*sin(t*free),.84+.084*cos(i*3),.88+.074*sin(i*7));
-        dot(0,0,4,'#f9dff29a');
-      },0,radius*.012,(depth-mid)*.013);
-      glow(-29+gleam,top+12,54,'#fffdf592',.32);
-      glow(radius*.78,mid+6,41,'#83eaff75',.63);
-      glow(0,depth-4,radius,'#adfeff94',.084);
-      group(gleam,0,()=>{
-        group(0,mid,()=>{
-          path('M-88 -16Q-66 -52 -12 -51Q-62 -43 -75 -17Z','#fffef5c1');
-          path('M-74 -12Q-61 -34 -44 -34M44 -47Q72 -42 86 -15',null,'#fffcf293',1.56);
-          oval(-52,-32,6,2.4,'#ffffefdd');
-        },0,radius/100,(depth-mid)/55);
-      });
+     c.clip(skin);
+     for(let j=-12;j<=12;j++){
+       const a=j/12,x=a*spread,apex=x*(.18+.51*limp);
+       c.beginPath();
+       c.moveTo(apex+lean,top(apex));
+       c.bezierCurveTo(x*.85,top(x)*.91,x*.84+limp*9*sin(j),rim(x)-13,x,rim(x));
+       stroke(j%3?'#fff9df6b':'#88301d54',j%3?.85:4);
+       stroke('#fffbde99',.74)
+     }
+     for(let i=0;i<4;i++){
+      const x=(i-1.5)*(23+9*limp);
+      oval(x+lean,-crown*.35+3*sin(i),11,9-5*limp,'#ffbc7185','#ffe1adaa',2);
+     }
+     stamp('salt',-134,-96,268,118,()=>{
+       const seed=rnd(614);
+       for(let j=0;j<695;j++)dot(seed()*268-134,seed()*118-96,.3+seed()**4*1.5,'#fff6cf93');
+       grain(-134,-96,268,118,.18);
+     });
+     glow(-spread*.35,-crown*.7,44,'#ffffd598',.28);
+     for(let j=-5;j<5;j++){
+      const x=j*spread*.172;
+      oval(x,rim(x)-2,4,1.7,'#fff3c8af')
+     }
     });
-    stroke('#f8fdffde',1.8,skin);
-    for(let i=1;i<32;i++){
-      const a=i*PI/32,u=cos(a);
-      oval(u*radius*.989,rim(u,a)-1.9,1.5,2.1+1.3*free,'#fffceacd');
+    stroke('#fff9d6ee',1.48,skin);
+    c.beginPath();
+    for(let j=0;j<26;j++){
+      const x=spread*(-.84+.024*j);
+      c.lineTo(x+lean*(1-(x/spread)**2),top(x)+4)
     }
-    fade(limp,()=>{
-      path('M-117 6Q-105 15 -85 12T-49 20Q-31 25 -15 21M53 18Q85 18 102 9',null,'#fffdf8d7',1.65);
-      glow(gleam+54,-17,25,'#ffffffb3',.086);
-    });
-  },tilt);
+    stroke('#fffdebbf',2.3);
+    // Front fringe collects in loose overlapping folds outside the skirt.
+    fade(weight*.84,()=>{
+     for(let i=0;i<(small?10:15);i++){
+      const dir=i%2?1:-1,x=dir*(19+(i*33)%77);
+      c.beginPath();c.moveTo(x,rim(x));
+      for(let j=0;j<=24;j+=small?2:1){
+       const u=j/24;
+       const a=x+dir*((64+20*sin(i*8))*u+10*sin(u*11+i*5));
+       const y=494-ay-7*sin(u*10+4*i)**2-4*cos(i*3)-max(0,abs(a)-102)**2/174;
+       c.lineTo(a,mix(rim(x),y,ramp(u,0,.32)))
+      }
+      stroke('#8c402474',1.95);
+      stroke(i%2?'#ffd397':'#fff0b8',.94)
+     }
+    })
+   });
+  },free*(.071*sin(phase)-engine.hoverX*.066+fishV*.00109),scale);
   fade(.27,()=>lineWater(false,vert(level,510,'#c0fffc6d','#92dcee00','#0177ad22'),'#fff'));
   // Draw disconnected highlights on the moving crest.
   for(let q=0;q<12;q++){
@@ -674,7 +700,7 @@ for(let i=0;i<(small?82:149);i++){
  scope(()=>{
   box(285,78,430,441,109);engine.c.clip();
   const x=306+engine.hoverX*13;
-  const film=engine.hoverX*11+engine.hoverY*5+2.1*sin(.79*t);
+  const film=engine.hoverX*11+engine.hoverY*5;
   path('M293 292Q291 179 318 142Q346 98 399 95Q338 104 310 178L304 346Z',vert(90,325,'#ecffff4e','#e1ffffa1','#fff0'));
   path('M395 515Q307 497 301 394L312 419Q327 481 395 503Z',vert(402,510,'#6fdcff1d','#f4fffa88'));
   group(film,0,()=>path('M358 87L419 87L354 224L315 242Z',vert(89,224,'#ffffff30','#fff0')));

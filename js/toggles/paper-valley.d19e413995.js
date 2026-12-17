@@ -111,7 +111,7 @@ export function create(engine) {
   function scheduleNext() {
     const moving = abs(engine.velocity) + abs(engine.hoverX - engine.fx) + abs(engine.hoverY - engine.fy) + abs(engine.hot - engine.hover) + abs(+!!engine.down - engine.press) > .0001 || !engine.down && engine.pos !== engine.goal;
     if(moving||abs(flexV)+abs(flex)>.004)wake();
-    else if(engine.selected===engine.item)wake();
+    else if(engine.selected===engine.item)wake(36);
   }
   function pressButton() {
     armed=true;
@@ -195,7 +195,7 @@ function valley(p,t){
    rect(113,137,774,245,vert(144,295,'#834f78','#f88254','#ffd280','#fff2b1'));
    glow(X+58,235,247,'#ffea8985',.49)
   });
-  stamp('aurora',113,137,774,247,()=>sky(true),9*sin(.28*t),4*sin(.47*t),blue);
+  stamp('aurora',113,137,774,247,()=>sky(true),0,0,blue);
   fade(blue,()=>{
    glow(341+sin(t*.32)*92,184,139,'#51ffc338',.22);
    for(let i=0;i<15;i++){
@@ -227,8 +227,25 @@ function valley(p,t){
   const slide=peek*6+p*10-5+flex,lift=touch*2+1;
   group(slide,lift,()=>{
    lit('valley',65,134,870,332,k);
-   // Uneven bleaching at the exposed ends of the print.
-   fade(.11-.07*k,()=>rect(108,148,785,311,horiz(108,893,'#e9c885','#fff3ca00','#fff2bf00','#e4c383')));
+   // Rag stock, with dark scores and a bright torn lip on the mountains.
+   stamp('rag',108,180,783,287,()=>{
+    const r=rnd(13459);
+    const face=new Path2D('M100 213L211 244L273 218L282 194L315 227L358 223L395 238L421 215L485 260L539 223L590 184L648 231L671 246L795 208L885 213V462H743L608 395L623 345L401 343L384 404L276 464H100Z');
+    engine.c.clip(face);
+    for(let i=0;i<2300;i++){
+     const x=117+r()*756,y=182+r()*275,a=r()*PI,w=.8+4*r();
+     line(x,y,x+w*cos(a),y+w*sin(a),i%3?'#fff5ca46':'#1a102834',.37+r()*.45)
+    }
+    for(const [x,y,u,v] of [[282,194,286,264],[363,224,377,292],[421,215,419,295],[590,184,600,279],[590,184,538,273],[648,231,628,268],[222,246,236,316],[330,349,362,403],[629,359,692,392]]){
+      poly([x,y,u,v,u+12,v+9],horiz(x-4,x+8,'#00061f2f','#25070808'));
+      line(x,y,u,v,'#0b172c47',1.27);
+      line(x-1,y,u-1,v,'#fffcebbf',.94);
+      for(let j=0;j<22;j++){
+        const f=r(),a=mix(x,u,f),b=mix(y,v,f);
+        line(a-1,b,a-2-r()*2,b+r()*2,'#fffdeb88',.56)
+      }
+    }
+   },0,0,.83-.43*k);
    // The cabins sit on folded tabs. Cast shadows shorten under the disc.
    for(const [x,y,w] of [[325,348,36],[658,360,39],[474,350,24]]){
     const dir=clamp((x-X)/324,-1,1);
@@ -254,7 +271,7 @@ function valley(p,t){
    });
    // Independent window banks with light spill onto the slope.
    for(const [x,y,h,z] of [[317,332,10,.345],[347,330,9,.435],[332,314,7,.55],[634,335,11,.49],[671,340,12,.38],[652,314,9,.58]]){
-    const light=ramp(p,z,z+.089)*(.86+.08*sin(t*3.7+x)+.055*sin(t*6.3+y));
+    const light=ramp(p,z,z+.089);
     fade(light,()=>{
      glow(x,y,h*2.22,'#ff8b235f');
      for(let a of [-1,1])for(let b of [-1,1])rect(x+a*h*.24-h*.19,y+b*h*.24-h*.2,h*.38,h*.4,'#ffdd8ada');
@@ -275,26 +292,10 @@ function valley(p,t){
    fade(k,()=>{
     for(let [a,b] of [[324,334],[644,340],[670,341]])glow(a,b,22,'#ff963252',.85)
    });
-   // Both cap openings are in print space. Sample parcels by age, so a gust
-   // propagates up the plume instead of rotating the whole column at once.
-   for(const [a,b] of [[682.5,280],[332.6,286]]){
-    const phase=t+a*.07;
-    fade(k,()=>glow(a,b-3,10,'#ffb56851'));
-    // A continuous hot core bridges the interval between rising parcels.
-    fade(.33,()=>glow(a,b-2.8,2.85,color('c8c7c1','ffd2a1',k),1.68));
-    for(let j=0;j<38;j++){
-      const age=(phase*.22+j/38)%1;
-      const born=phase-age/.22;
-      const rise=76*(1-Math.exp(-1.63*age));
-      const drift=age*age*(-42+10*sin(born*.71)+5*peek);
-      const eddy=age*(4*sin(born*2.2)+2*sin(born*4.17));
-      const x=a+drift+eddy,y=b-rise;
-      const w=2.65+age*11+age*age*9;
-      const density=(.24+.2*k)*(1-age)**1.65*(.77+.2*sin(born*3.66));
-      const warm=age<.18&&k>.4;
-      group(x,y,()=>stamp(warm?'litSmoke':'smoke',-16,-16,32,32,()=>{
-       glow(0,0,16,warm?'#ffd8ac':'#e5e6ee');
-      },0,0,density),0,w/16,1.38*w/16);
+   for(let [a,b] of [[681,282],[332,289]]){
+    for(let j=0;j<10;j++){
+     const u=(t*.34+j*.1)%1,x=a-u*22+5*sin(u*8+t)*u,y=b-u*43;
+     fade((1-u)*.28,()=>glow(x,y,5+u*13,'#f7efe6'))
     }
    }
    const r=rnd(129);
@@ -322,35 +323,10 @@ function valley(p,t){
   const shape=new Path2D();shape.roundRect(104,126,792,348,174);shape.roundRect(122,146,756,308,154);
   engine.c.clip(shape,'evenodd');grain(101,123,800,350,.094,.69);
   const r=rnd(271);
-  // Branching cracks under the glaze and small losses at impact sites.
-  for(const [x,y,angle,size] of [[167,177,-.74,4],[110,312,1.44,3],[356,467,0,5],[781,455,-.4,3],[885,269,1.3,4],[623,131,.05,2],[465,144,0,2]]){
-   group(x,y,()=>{
-    for(let j=0;j<5;j++){
-     let a=0,b=0,theta=j*1.26+r();
-     for(let q=0;q<6;q++){
-      theta+=r()*1.4-.7;
-      const u=a+cos(theta)*(2+r()*6),v=b+sin(theta)*(2+r()*6);
-      line(a,b,u,v,'#43241965',.72);
-      line(a,b+.68,u,v+.68,'#fff1c747',.49);
-      a=u;b=v
-     }
-    }
-    poly([-1.4,0,-.7,-.8,.4,-.65,1.28,-.12,.77,.62,-.5,.73],vert(-1,1,'#604232','#c69f76','#f5dfb4'));
-    line(-1.2,.25,-.5,.78,'#ffffdec4',.25);
-   },angle,size*.65)
-  }
-  for(let j=0;j<420;j++){
-   const x=261+473*r(),y=454+6*r()**3;
-   dot(x,y,r()**3+.18,'#4e2d1a62')
-  }
   for(let i=0;i<980;i++){
    const x=101+r()*798,y=123+r()*350;
    dot(x,y,.19+r()**4*.95,i%3?'#632a1545':'#fffde7ab')
   }
- });
- fade(.52-.25*k,()=>{
-  const u=425+peek*128;
-  box(111,134,778,332,166,null,horiz(u-155,u+155,'#ffffed00','#fffde4aa','#fffde400'),4);
  });
  box(120,142,760,316,158,null,grad(179,153,794,441,'#fffef4ac','#8459374d','#3122317b','#fff8e983'),2.3);
  box(125,148,750,304,152,null,vert(148,451,'#fffa','#f4fac000','#d4eff94f'),1.1);
@@ -399,21 +375,6 @@ function valley(p,t){
     path('M-108 -40 Q-84 -107 -8 -114',null,grad(-105,-43,-8,-114,'#fff0','#fffed8bf','#fff0'),2.15);
     path('M35 110 Q92 91 108 40',null,'#fff9df55',1.62);
    },peek*.35-flex*.09);
-   // Fine lathe marks and a worn thumb patch in the gloss.
-   stamp('porcelain',-125,-125,250,250,()=>{
-    const rand=rnd(80);
-    for(let i=0;i<94;i++){
-     const a=rand()*TAU,d=114+rand()*8;
-     engine.c.beginPath();engine.c.arc(0,0,d,a,a+.012+rand()*.08);
-     engine.stroke(i%3?'#72361549':'#fffbd57e',.34+rand()*.55)
-    }
-    for(let i=0;i<180;i++){
-     const a=rand()*TAU,d=rand()*47;
-     const x=21+cos(a)*d,y=13+sin(a)*d;
-     line(x,y,x+rand()*3,y-rand()*2,'#fffde431',.64)
-    }
-   });
-   dot(0,0,117,null,grad(-88,-81,90,82,'#fffde4b8','#fff0','#32213f59'),2.4);
    gloss(0,0,124,.36+engine.hover*.15)
   },0,r)
  });

@@ -5,25 +5,25 @@ let texture;
 const modules={
   "aperture": "/js/toggles/aperture.28a434f643.js",
   "first-kiss": "/js/toggles/first-kiss.4f5814ce23.js",
-  "living-tide": "/js/toggles/living-tide.02a5d8f2d8.js",
+  "living-tide": "/js/toggles/living-tide.20f6506f44.js",
   "moonfold": "/js/toggles/moonfold.0453a97b58.js",
   "needle-drop": "/js/toggles/needle-drop.9010949f2b.js",
-  "paper-valley": "/js/toggles/paper-valley.23338c8ce5.js",
+  "paper-valley": "/js/toggles/paper-valley.d19e413995.js",
   "pop-up": "/js/toggles/pop-up.b7443ab09a.js",
-  "pull-cord": "/js/toggles/pull-cord.cd4bfab4f6.js",
-  "split-flap": "/js/toggles/split-flap.9f823ecd42.js",
+  "pull-cord": "/js/toggles/pull-cord.3706f81559.js",
+  "split-flap": "/js/toggles/split-flap.1442d842a0.js",
   "test-pattern": "/js/toggles/test-pattern.59985f6959.js",
   "under-cover": "/js/toggles/under-cover.dd9ecd2458.js",
   "window-seat": "/js/toggles/window-seat.ceedd86356.js"
 };
 const posters={
   "split-flap": [
-    "/images/split-flap/pose-0.2fb78d89bb.webp",
-    "/images/split-flap/pose-1.2d679650e3.webp"
+    "/images/split-flap/pose-0.5bc3f1b607.webp",
+    "/images/split-flap/pose-1.79c4bc880b.webp"
   ],
   "living-tide": [
-    "/images/living-tide/pose-0.4c3ed265f6.webp",
-    "/images/living-tide/pose-1.7226e54ac2.webp"
+    "/images/living-tide/pose-0.af93200a7a.webp",
+    "/images/living-tide/pose-1.d60b18d31e.webp"
   ],
   "needle-drop": [
     "/images/needle-drop/pose-0.003bf57458.webp",
@@ -50,12 +50,12 @@ const posters={
     "/images/first-kiss/pose-1.d6d6b4aba0.webp"
   ],
   "pull-cord": [
-    "/images/pull-cord/pose-0.79358c3288.webp",
-    "/images/pull-cord/pose-1.a4415a0e22.webp"
+    "/images/pull-cord/pose-0.45a3681dfa.webp",
+    "/images/pull-cord/pose-1.97a0ee464b.webp"
   ],
   "paper-valley": [
-    "/images/paper-valley/pose-0.abd4f56d36.webp",
-    "/images/paper-valley/pose-1.6490c7a651.webp"
+    "/images/paper-valley/pose-0.85bd9cb9ab.webp",
+    "/images/paper-valley/pose-1.4cbac396e0.webp"
   ],
   "under-cover": [
     "/images/under-cover/pose-0.13d8fa0f72.webp",
