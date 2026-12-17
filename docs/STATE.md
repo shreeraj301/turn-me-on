@@ -50,3 +50,4 @@ The full work list is in [NEXT-ROUND.md](NEXT-ROUND.md). In short: one JS file p
 ## Conventions
 
 Use `feat: add a new switch, handle with care` for a new toggle.
+- Focus follows navigation only after a key press. After a swipe or tap no focus ring is drawn (Safari draws it for any focus set by code). Decided by Shreeraj, 17 Dec.

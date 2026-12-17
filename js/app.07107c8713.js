@@ -185,6 +185,14 @@ const effects=(()=>{
  }
  const audible=()=>prefs.audio&&prefs.volume>0&&!document.hidden&&ctx&&ctx.state!=='closed';
  const banks={
+    "fan": "audio/fan.901860e5c0.json",
+  "valley": "audio/valley.08640fcafb.json",
+  "television": "audio/television.e90ddeb76a.json",
+  "pendants": "audio/pendants.cba4260721.json",
+  "lamp": "audio/lamp.7c939a28aa.json",
+  "windowSeat": "audio/windowSeat.9465b21d1a.json",
+  "flap": "audio/flap.ecebe8f481.json",
+  "toast": "audio/toast.d339caed13.json",
   "turntable": "audio/turntable.69c06d7b26.json",
   "lens": "audio/lens.c78883c8ae.json",
   "zipper": "audio/zipper.ab67c2b005.json",
@@ -194,7 +202,7 @@ const effects=(()=>{
  function prepare(model){
    if(!prefs.audio||!Context)return;
    const urls=[banks[model]];
-   if(model==='lamp'||model==='jelly')urls.push('audio/samples.477f3d631e.json');
+   if(model==='jelly')urls.push('audio/samples.477f3d631e.json');
    for(const url of urls){
      if(!url||loading.has(url))continue;
      const task=fetch('/'+url+'?v='+edition).then(r=>{
@@ -202,7 +210,7 @@ const effects=(()=>{
        return r.json()
      }).then(bank=>{
        Object.assign(samples,bank);saveResources();
-       const warm=()=>{if(ctx&&prefs.audio)for(const k of Object.keys(bank))try{bufferOf(k)}catch{}};
+       const warm=()=>{if(ctx&&prefs.audio)for(const k of Object.keys(bank))try{recording(k)}catch{}};
        if(window.requestIdleCallback)window.requestIdleCallback(warm,{timeout:350});else setTimeout(warm,36)
      }).catch(()=>loading.delete(url));
      loading.set(url,task)
@@ -232,7 +240,7 @@ const effects=(()=>{
     if(victim)retire(victim)
    }
    const src=ctx.createBufferSource(),vol=ctx.createGain(),pan=ctx.createStereoPanner?.();
-   src.buffer=bufferOf(k);if(!src.buffer)return;src.loop=loop;src.playbackRate.value=rate;vol.gain.value=loop?0:level;
+   src.buffer=recording(k);if(!src.buffer)return;src.loop=loop;src.playbackRate.value=rate;vol.gain.value=loop?0:level;
    src.connect(vol);
    if(pan){pan.pan.value=x;vol.connect(pan);pan.connect(bus)}else vol.connect(bus);
    const v={src,vol,pan,owner,lock:k.startsWith('on')||k.startsWith('off')};
@@ -241,7 +249,7 @@ const effects=(()=>{
      src.onended=null;src.disconnect();vol.disconnect();pan?.disconnect()
    };
    src.onended=v.disconnect;
-   try{src.start(ctx.currentTime+delay,loop&&k!=='groove'?Math.random()*src.buffer.duration:0)}
+   try{src.start(ctx.currentTime+delay,loop&&k!=='groove'&&!k.startsWith('r5')?Math.random()*src.buffer.duration:0)}
    catch{v.disconnect();return}
    voices.add(v);return v
  }
@@ -251,17 +259,165 @@ const effects=(()=>{
    if(now<nextPulse&&!primary)return;
    vibrate(duration);nextPulse=now+105
  }
+  // A pair is two ordinary mono PCM keys, joined only for the recordings with
+ // useful stereo information. Keep the centre gain of the mono panner.
+ const pairs=new Map(),motionLayers=new Map();
+ const materials=new Set(['valley','flap','fan','lamp','windowSeat','television','toast','pendants']);
+ let instrument=null;
+ function recording(k){
+   if(!k.startsWith('r5')||!samples[k+'_R'])return bufferOf(k);
+   if(pairs.has(k))return pairs.get(k);
+   const a=bufferOf(k),b=bufferOf(k+'_R');
+   if(!a||!b||a.length!==b.length)return;
+   const buf=ctx.createBuffer(2,a.length,32000);
+   for(const [i,channel] of [a,b].entries()){
+     const out=buf.getChannelData(i),input=channel.getChannelData(0);
+     for(let j=0;j<input.length;j++)out[j]=input[j]*Math.SQRT1_2
+   }
+   pairs.set(k,buf);return buf
+ }
+ function arm(k,p){
+   if(!materials.has(k)||selected?.s.model!==k)return;
+   silence(k);foleyPosition=p;closingTube=seat=tripped=false;
+   if(prefs.audio&&!document.hidden)instrument=k
+ }
+ function finishLayer(id,entry){
+   clearTimeout(entry.stop);
+   retire(entry.v,.008);
+   motionLayers.delete(id)
+ }
+ function hush(){
+   for(const [id,entry] of motionLayers)finishLayer(id,entry)
+ }
+ // Maintain the source through pointer gaps. The envelope runs on the audio
+ // clock even if the renderer sleeps. A stationary finger always fades out.
+ function rub(k,...parts){
+   if(k!==instrument||!audible()||ctx.state!=='running')return;
+   const t=ctx.currentTime;
+   for(const [name,level,rate,x,fade=.005] of parts){
+     if(level<.002)continue;
+     const id='r5'+name;
+     let entry=motionLayers.get(id);
+     if(!entry||!voices.has(entry.v)){
+       if(entry)finishLayer(id,entry);
+       const v=play(id,1,x,rate,true,k);
+       if(!v)continue;
+       entry={v};motionLayers.set(id,entry)
+     }
+     const {v}=entry,p=v.vol.gain;
+     p.cancelScheduledValues(t);
+     p.setTargetAtTime(level,t,fade);
+     p.setTargetAtTime(0,t+.024,.008);
+     target(v.src.playbackRate,rate,.041);
+     if(v.pan)target(v.pan.pan,x,.026);
+     entry.time=t;
+     clearTimeout(entry.stop);
+     entry.stop=setTimeout(()=>finishLayer(id,entry),900)
+   }
+   if(parts.some(a=>a[1]>=.002))for(const entry of motionLayers.values()){
+     if(entry.time<t&&entry.time>=t-.09){
+       const p=entry.v.vol.gain;
+       p.cancelScheduledValues(t);p.setTargetAtTime(0,t,.005);
+       entry.time=-1
+     }
+   }
+ }
+ function strike(k,name,g,x=0,r=1){
+   if(k!==instrument||!audible()||ctx.state!=='running'||selected?.s.model!==k)return;
+   if(k==='flap'){
+     const stack=[...voices].filter(v=>v.owner===k);
+     if(stack.length>=5)retire(stack[0],.008)
+   }
+   const voice=play('r5'+name,g,x,r,false,k);
+   if(voice&&!motion.matches&&['windowSeat','pendants','fan','valley','flap'].includes(k)){
+     const t=ctx.currentTime;
+     const body=k==='pendants'?.022:k==='flap'?.023:k==='windowSeat'?.009:.018;
+     const fall=k==='pendants'?.010:k==='windowSeat'?.006:.008;
+     voice.vol.gain.setTargetAtTime(0,t+body,fall);
+     voice.src.stop(t+body+fall*5)
+   }
+   if(voice&&motion.matches){
+     const t=ctx.currentTime;
+     voice.vol.gain.setTargetAtTime(0,t+.024,.005);
+     voice.src.stop(t+.046)
+   }
+   return voice
+ }
+  let foleyPosition=0,closingTube=false,seat=false,tripped=false;
+ function journey(k,p,dt,hand,light){
+   if(k!==instrument||!audible()||ctx.state!=='running'||motion.matches)return;
+   if(k==='television'){
+     if(closingTube&&light<.68){
+       closingTube=false;
+       if(light>.015)strike(k,'collapse',.35,-.03)
+     }
+     return
+   }
+   const d=p-foleyPosition,old=foleyPosition;
+   foleyPosition=p;
+   if(seat||Math.abs(d)<.00005)return;
+   const dir=d>0,x=(p-.5)*.51,velocity=Math.abs(d)/dt,a=Math.min(1,velocity/3);
+   if(velocity<.019)return;
+   const f=.12+.88*Math.sqrt(a);
+   if(k==='valley'&&p>.003&&p<.997)
+     rub(k,[dir?'paper':'paperBack',f*.6,.91+.12*a,x],['wood',f*.38,.82+.18*a,x],
+        ['dusk',hand&&a<.26?.048*Math.sin(Math.PI*p)**5:0,1,-.28,.012]);
+   if(k==='windowSeat'&&p>.006&&p<.994)
+     rub(k,[dir?'up':'down',f*(dir?.55:.61),.87+.15*a,x*.22],['rail',f*.29,.82+.2*a,0],['cabin',f*(.086+.08*p),1,0,.011]);
+   if(k==='toast'&&dir&&p<.91)rub(k,['rack',f*.55,.88+.13*a,.15]);
+   if(k==='pendants'&&hand&&p<.93&&p>.06&&velocity>.35)rub(k,['fine',f*.051,.96,0]);
+   if(k==='fan'){
+     const width=t=>1-Math.sin(Math.PI*t)**1.93;
+     const change=width(p)-width(old);
+     if(width(p)<.997)rub(k,[change>0?'open':'compress',f*Math.min(1,Math.abs(change/d))*(change>0?.69:.57),.93+.15*a,x])
+   }
+ }
+ function material(k,key,g,x,pitch,vibrate){
+   if(k!==instrument)return;
+   const hit=(n,l,r=1,p=x)=>strike(k,n,l*g,p,r);
+   switch(key){
+    case 'unseat':seat=false;break;
+    case 'porcelain':seat=true;hush();hit(pitch<1?'rim':'rimBack',.9);break;
+    case 'washi':seat=false;break;
+    case 'bamboo':if(g>.3)hit('fold',1.08);else hit(pick('rib',2).endsWith('1')?'rib':'rib2',.82);break;
+    case 'binding':seat=true;hush();hit(pitch<1?'snap2':'snap',.94);break;
+    case 'card':case 'felt':{
+      const i=Math.round(x/.165)+2;
+      hit(vibrate?'pawl':'card'+(key==='card'?i:9-i),vibrate?1.26:.93,key==='card'?1:.97);break
+    }
+    case 'slide':seat=false;break;
+    case 'glass':case 'rail':seat=true;
+     hush();hit(key==='glass'?'lip':g>.9?'seat':'shut',.83,key==='glass'?.91:.82);break;
+    case 'inKey':case 'outKey':
+     for(const v of voices)if(v.owner===k)retire(v,.01);
+     closingTube=key==='outKey'&&!motion.matches;hit(key==='inKey'?'key':'release',.78,1,.21);break;
+    case 'tube':hit('tube',.72,1,-.04);break;
+    case 'collapse':hit('collapse',.28,1,-.03);break;
+    case 'catcher':seat=true;hush();hit('catch',.86);break;
+    case 'spring':hush();hit('spring',.94);break;
+    case 'pop':hit('stop',motion.matches?.84:.45,.97);break;
+    case 'crumb':if(g>.31)hit(x<0?'slice2':'slice',.43,x<0?.96:1.02);break;
+    case 'join':seat=true;
+     hush();hit(pick('touch',4),.56,.95);
+     if(!motion.matches)hit(Math.random()<.5?'steel':'steel2',.37,.99);break;
+    case 'break':seat=true;hush();
+     for(const v of voices)if(v.owner===k)retire(v,.015);
+     hit('releaseMag',.47,.94);break
+   }
+ }
  function bead(energy,x=.13){
    if(!audible())return;
    const now=ctx.currentTime;
    if(now-lastBead<.034)return;
-   lastBead=now;play(pick('bead',6),.09+energy*.21,x,.94+Math.random()*.14)
+   lastBead=now;
+   if(tripped){tripped=false;strike('lamp',pick('lampret',3),.29+.27*energy,x)}
+   else strike('lamp',pick('link',6),.16+energy*.3,x,.98+.04*energy)
  }
  function latch(on,e=1){
    pulse(on?13:11,true);
    if(audible()){
-    play(pick(on?'on':'off',3),.83+e*.26,.08,.989+Math.random()*.022);
-    bead(.58,.18)
+    tripped=true;
+    strike('lamp',pick(on?'lampon':'lampoff',2),.72+e*.17,.21)
    }
  }
  function quietWater(){
@@ -302,6 +458,7 @@ const effects=(()=>{
    }
  }
  function silence(owner){
+   if(!owner||owner===instrument){hush();instrument=null}
    if(!owner||owner==='zipper')clearZip();
    if(!owner||last?.k===owner)last=null;
    if(!owner||owner==='tide')quietWater();
@@ -512,6 +669,7 @@ const effects=(()=>{
  function contact(owner,key,strength=1,pan=0,pitch=1,vibrate=0){
    if(vibrate)pulse(vibrate,vibrate>=10);
    if(!audible())return;
+   if(materials.has(owner))return material(owner,key,strength,pan,pitch,vibrate);
    if(owner==='zipper'&&samples.co1){
      if(motion.matches)take('hardware',.16,pan,1.23);else if(key==='stop')zipStop(pan);
      return
@@ -526,7 +684,7 @@ const effects=(()=>{
    try{play(struck(key),Math.min(1.36,strength),pan,pitch*(.973+.054*Math.random()),false,owner)}
    catch{/* A failed audio device must never interrupt movement. */}
  }
- return {prepare,follow(...args){try{follow(...args)}catch{}},zipTap(...args){try{zipTap(...args)}catch{}},unlock,hide,contact,bead,latch,bubble,flow,wall,silence,quietWater}
+ return {arm,journey,prepare,follow(...args){try{follow(...args)}catch{}},zipTap(...args){try{zipTap(...args)}catch{}},unlock,hide,contact,bead,latch,bubble,flow,wall,silence,quietWater}
 })();
 
 const images=new Map(),active=new Set(),queue=new Map(),controllers=new Map(),residents=new Set(),resting=new Set();
@@ -760,7 +918,7 @@ function frame(time){
  }
  raw=clamp(pos,-(s.overtravel||0),1+(s.overtravel||0));
  const v=mechanism.light();
- if(selected===item&&visible)mechanism.soundFrame?.(dt);
+ if(selected===item&&visible){effects.journey(s.model,clamp(raw),dt,down?.moved,v);mechanism.soundFrame?.(dt)}
  if(!reduce&&s.tilt){
   const tilt=s.tilt;
   art.style.transform='rotateX('+(-hoverY*tilt).toFixed(3)+'deg) rotateY('+(hoverX*tilt).toFixed(3)+'deg) scale('+(1-press*.006).toFixed(4)+')'
@@ -775,7 +933,7 @@ function frame(time){
 
  mechanism.scheduleNext()
 }
-function toggle(){if(!down&&ready)mechanism.pressButton()}
+function toggle(){if(!down&&ready){effects.arm(s.model,clamp(pos));mechanism.pressButton()}}
 function point(e,r=stage.getBoundingClientRect()){return {x:(e.clientX-r.left)*1000/r.width,y:(e.clientY-r.top)*600/r.height}}
 sw.addEventListener('pointerdown',startGrip);
 const fingers=new Map();
@@ -794,6 +952,7 @@ function startGrip(e){
  down=hand;
  effects.prepare(s.model);
  if(mechanism.begin(q,hand)===false){down=prior;return}
+ if(!prior)effects.arm(s.model,clamp(pos));
  fingers.set(hand.id,hand);
  if(prior)down=prior;
  try{sw.setPointerCapture(e.pointerId)}catch{}
@@ -825,6 +984,7 @@ function up(e,cancel=false){
  if(sw.hasPointerCapture(d.id))sw.releasePointerCapture(d.id);
  hot=!cancel&&e.pointerType==='mouse'&&sw.matches(':hover')?1:0;if(!hot)fx=fy=0;
 
+ if(cancel&&!down&&["valley","flap","fan","lamp","windowSeat","television","toast","pendants"].includes(s.model))effects.silence(s.model);
  if(cancel||d.moved||d.tripped||d.paired)mechanism.release(d,cancel,e.timeStamp-d.ts<86);
  else {
   mechanism.end?.(d);
@@ -1253,7 +1413,7 @@ async function show(next,direction=0,initial=false){
       collection.hidden=true;
       for(const it of [...residents])if(it!==next)it.release();
     }
-    if(!initial&&keep!==$('#prev')&&keep!==$('#next'))focus(next.sw);
+    if(!initial&&keyed&&keep!==$('#prev')&&keep!==$('#next'))focus(next.sw);
   }else{
     document.title='All toggles · Turn Me On';
     collection.hidden=false;solo.hidden=true;
@@ -1265,7 +1425,7 @@ async function show(next,direction=0,initial=false){
       const dest=old.slot.getBoundingClientRect();
       if(dest.bottom>0&&dest.y<H)animateTile(old,dest,source,old.stage.getBoundingClientRect(),false);
     }
-    if(!initial)focus(back.link);
+    if(!initial&&keyed)focus(back.link);
     if(initial)lastHero=items[0];
     anchor=null;
     $('meta[name="theme-color"]').content='#f4f1e9';
@@ -1286,6 +1446,11 @@ function navigate(it,direction=0){
   show(it,direction);
 }
 function openTile(it){if(!selected&&!held())navigate(it)}
+// Focus follows navigation only for keyboard users. After a swipe or tap, Safari would
+// otherwise draw the focus ring on the new switch. The live region still announces it.
+var keyed=false;
+addEventListener('keydown',()=>{keyed=true},true);
+addEventListener('pointerdown',()=>{keyed=false},true);
 function browse(d){if(selected&&!held())navigate(adjacent(selected,d),d)}
 function showCollection(){if(selected)navigate(null)}
 function closeCollection(){
@@ -1306,7 +1471,7 @@ function immersive(value){
   solo.classList.toggle('clean',clean);
   if(selected){
     selected.layout();
-    if(clean)focus(selected.sw);
+    if(clean&&keyed)focus(selected.sw);
   }
 }
 const nativeElement=()=>document.fullscreenElement||document.webkitFullscreenElement;
