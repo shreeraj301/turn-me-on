@@ -4,7 +4,7 @@ let texture;
 // Order is editorial. Stable slugs carry state and build the links.
 const modules={
   "aperture": "/js/toggles/aperture.9d3b90bee5.js",
-  "first-kiss": "/js/toggles/first-kiss.ae9ee21aed.js",
+  "first-kiss": "/js/toggles/first-kiss.ed2f381be9.js",
   "living-tide": "/js/toggles/living-tide.22ec86d92e.js",
   "moonfold": "/js/toggles/moonfold.8e6ef56c69.js",
   "needle-drop": "/js/toggles/needle-drop.717ea6e1c2.js",
