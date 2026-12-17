@@ -183,7 +183,9 @@ const effects=(()=>{
     if(ctx.state!=='running')ctx.resume().catch(()=>{})
    }catch{prefs.audio=false;sync()}
  }
- const audible=()=>prefs.audio&&prefs.volume>0&&!document.hidden&&ctx&&ctx.state!=='closed';
+ // The All toggles grid is silent: switches there move but make no sound.
+ let gridQuiet=false;
+ const audible=()=>!gridQuiet&&prefs.audio&&prefs.volume>0&&!document.hidden&&ctx&&ctx.state!=='closed';
  const banks={
     "fan": "audio/fan.5ac849556d.json",
   "valley": "audio/valley.b2a5fc6fb8.json",
@@ -893,7 +895,7 @@ const effects=(()=>{
    try{play(struck(key),Math.min(1.36,strength),pan,pitch*(.973+.054*Math.random()),false,owner)}
    catch{/* A failed audio device must never interrupt movement. */}
  }
- return {arm,foleyFrame,measure,journey,prepare,follow(...args){try{follow(...args)}catch{}},zipTap(...args){try{zipTap(...args)}catch{}},unlock,hide,contact,bead,latch,bubble,flow,wall,silence,quietWater}
+ return {setGrid(v){gridQuiet=!!v;if(gridQuiet)silence()},arm,foleyFrame,measure,journey,prepare,follow(...args){try{follow(...args)}catch{}},zipTap(...args){try{zipTap(...args)}catch{}},unlock,hide,contact,bead,latch,bubble,flow,wall,silence,quietWater}
 })();
 
 const images=new Map(),active=new Set(),queue=new Map(),controllers=new Map(),residents=new Set(),resting=new Set();
@@ -1605,6 +1607,7 @@ async function show(next,direction=0,initial=false){
   if(old&&!next&&clean)leaveFullscreen();
   if(!old&&!initial){scrollY0=collection.scrollTop;anchor=next}
   selected=next;
+  effects.setGrid(!next);
   effects.prepare(next?.s.model);
   if(next){
     solo.hidden=false;
