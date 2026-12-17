@@ -208,6 +208,7 @@ const effects=(()=>{
  }
   const ctl=$('#feel');
   prefs.volume=.72;prefs.touch=prefs.audio;
+  try{if(prefs.audio&&navigator.audioSession)navigator.audioSession.type='playback'}catch{}
   function sync(){
     const on=!!Context&&prefs.audio;
     ctl.disabled=!Context;
@@ -219,6 +220,8 @@ const effects=(()=>{
   // One switch for the whole feel layer: sound, and haptics where the phone supports them.
   ctl.onclick=()=>{
     prefs.audio=prefs.touch=!prefs.audio;
+    // iPhone: play through the ring/silent switch once sound is switched on on purpose (Safari 17+).
+    try{if(navigator.audioSession)navigator.audioSession.type=prefs.audio?'playback':'auto'}catch{}
    if(prefs.audio){unlock();prepare(selected?.s.model);pulse(11,true)}else silence();
     sync();save()
   };
