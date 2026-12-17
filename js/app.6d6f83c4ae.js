@@ -1194,7 +1194,7 @@ function register(entry,index){
         span=Math.min(W/columns*s.cell*1000/w,row*.81*1000/(h+24));
         center=row*.5-(y-300)*span/1000;
       }
-      if((s.multi||s.hanging)&&big&&phone&&W<H&&!clean){
+      if(s.multi&&big&&phone&&W<H&&!clean){
         const clear=parseFloat(getComputedStyle(solo).getPropertyValue('--top'))+56;
         this.tile.style.setProperty('--header-limit',clear+'px');
       }else this.tile.style.removeProperty('--header-limit');
