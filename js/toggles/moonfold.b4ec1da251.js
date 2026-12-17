@@ -19,7 +19,7 @@ export const spec = {
   "throwTime": 0.057,
   "tilt": 2.1,
   "assets": {
-    "wood": "/images/moonfold/wood.04d53b0dbc.webp?v=r18f"
+    "wood": "/images/moonfold/wood.04d53b0dbc.webp?v=r18g"
   },
   "scale": 1.055,
   "cursor": "ew-resize",

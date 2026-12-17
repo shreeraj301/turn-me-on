@@ -19,14 +19,14 @@ export const spec = {
   ],
   "gesture": "drag up to fill",
   "reverse": "drag down to drain",
-  "distance": -170,
+  "distance": -340,
   "stiffness": 8.4,
   "damping": 0.79,
   "throwTime": 0.084,
   "tilt": 1.25,
   "assets": {
-    "crystal": "/images/living-tide/crystal.26510a664b.webp?v=r18f",
-    "crystalN": "/images/living-tide/crystalN.1a71a74c5f.webp?v=r18f"
+    "crystal": "/images/living-tide/crystal.26510a664b.webp?v=r18g",
+    "crystalN": "/images/living-tide/crystalN.1a71a74c5f.webp?v=r18g"
   },
   "scale": 1.29,
   "cursor": "ns-resize",
@@ -41,15 +41,29 @@ export const spec = {
   "cell": 0.69,
   "fonts": [],
   "handleY": [
-    315,
-    169
+    486,
+    340
   ],
   "sound": true,
   "direct": true
 };
 
+const levels=new WeakMap();
 export function create(engine) {
   const { PI, abs, box, clamp, color, cos, dot, effects, fade, fill, floor, glow, grad, grain, ground, group, horiz, item, lit, max, min, mix, motion, oval, path, poly, rad, ramp, rect, rnd, round, s, scope, shadow, sin, snap, stamp, state, stroke, thumb, track, unshadow, vert, wake } = engine;
+  const levelState=levels.get(item)||{at:engine.goal};
+  levels.set(item,levelState);
+  engine.pos=levelState.at;
+  const ridge=new Float32Array(141);
+  const compact=matchMedia('(max-width: 600px)');
+  const origins=Array.from({length:47},(_,i)=>({
+    side:i%2?1:-1, offset:4.2*sin(i*4.1), reach:.53+.23*sin(i),
+    curl:sin(i*2.3), depth:4+3*sin(i*.67)
+  }));
+  // Height of the skirt above the glass is limited by available depth.
+  const supported=p=>ramp(p,.015,.325);
+  const restingY=p=>min(471-18*ramp(p,0,.38),486-340*p+118+15*p);
+  let collapse=1-supported(engine.pos), sagSpeed=0;
   let dragX = 0, dragY = 0, releaseT = -9, cord = 0, cordV = 0, toss = 0;
   let waterTheta = 0, fishX = 0, fishV = 0, fishY = 0, fishW = 0, bodyLight = 0, water = 0, waterV = 0;
   const count = 121, H = new Float32Array(count), V = new Float32Array(count), drops = [];
@@ -71,7 +85,8 @@ export function create(engine) {
     return 12 * Math.exp(.13 * -max(0, 197 - abs(x - 500)));
   }
   function waterline(x, t, p, tilt) {
-    return 315 - 169 * p + waveHeight(x) - meniscus(x) + 2.4 * sin(t * 1.22 + x * .017) + 1.72 * sin(x * .046 - t * 1.95) + tilt * (x - 500);
+    return 486 - 340*p - meniscus(x) + (.12+.88*ramp(p,0,.13))*
+      (waveHeight(x)+2.4*sin(t*1.22+x*.017)+1.72*sin(x*.046-t*1.95)+tilt*(x-500));
   }
   function splash(x, amt) {
     if (motion.matches) return;
@@ -178,12 +193,18 @@ export function create(engine) {
     const pulse = sin(swim);
     bulgeV += (79 * -bulge - bulgeV * 6.9) * h;
     bulge = clamp(bulge + bulgeV * h, -.45, .48);
+    // Loss of support propagates from the margin to the dome. Recovery
+    // is slower while pooled folds are still resting against the glass.
+    const loss=1-supported(water);
+    sagSpeed+=((loss-collapse)*(loss>collapse?415:225)-sagSpeed*28)*h;
+    collapse=clamp(collapse+h*sagSpeed);
     const fx = engine.hoverX * 42 + 25 * sin(engine.clock * .69) + waterTheta * 122 + swirl;
-    fishV += (17 * (fx - fishX) - fishV * 5.25) * h;
+    fishV += (17 * (fx * (1-.89*collapse) - fishX) - fishV * 5.25) * h;
     fishX = clamp(fishX + fishV * h, -77, 77);
-    const height = -109 * water + 7 * pulse + waveHeight(500 + fishX) * .34;
-    fishW += (58 * (height - fishY) - 13 * fishW - 96 * max(0, -pulse) ** 3) * h;
-    fishY = clamp(fishY + fishW * h, -139, height + 26);
+    const height=restingY(water)-388+(7*pulse+waveHeight(500+fishX)*.34)*(1-collapse);
+    fishW+=((height-fishY)*71-14*fishW-96*max(0,-pulse)**3*(1-collapse))*h;
+    fishY=clamp(fishY+fishW*h,-139,89);
+    if(fishY>=89)fishW=min(0,fishW);
     bodyLight = snap(bodyLight, water, 5.23, h);
     stream[0] = clamp(.31 * -fishV + waterTheta * 126 + swirl * .78, -49, 49);
     plume[0] = clamp(.069 * -fishW, -27, 27);
@@ -217,20 +238,23 @@ export function create(engine) {
         foam.splice(j, 1);
       }
     }
-    if (tideInput && !engine.down && flowEnergy < .009 && abs(waterV) < .007 && !foam.length && engine.pos === engine.goal) {
+    if (tideInput && !engine.down && flowEnergy < .009 && abs(waterV) < .007 && !foam.length && engine.pos === levelState.at) {
       tideInput = false;
       flowEnergy = 0;
       effects.quietWater();
     }
   }
   function reset(p) {
+    if(!engine.down?.moved)p=engine.pos=levelState.at;
+    collapse=1-supported(p);
+    sagSpeed=0;
     dragX = dragY = cord = cordV = toss = 0;
     releaseT = -9;
     waterTheta = fishX = fishV = fishW = waterV = 0;
     foam.length = 0;
     flowEnergy = bulge = bulgeV = swirl = 0;
     tideInput = false;
-    fishY = -109 * p;
+    fishY = restingY(p)-388;
     bodyLight = water = p;
     H.fill(0);
     V.fill(0);
@@ -248,21 +272,26 @@ export function create(engine) {
   }
   function advance(h) {
     const w = s.stiffness, damp = s.damping;
-    let force = engine.goal - engine.pos;
-    // Magnetic ends, a cam with eight shallow detents and the fan's over-centre joint.
+    let force = levelState.at - engine.pos;
+    // Stop at the hand-set level. Only the fluid carries momentum.
         engine.velocity += (force * w * w - 2 * w * damp * engine.velocity) * h;
     engine.pos += engine.velocity * h;
     if (engine.pos < -.012 || engine.pos > 1.012) {
       engine.pos = clamp(engine.pos, -.012, 1.012);
       engine.velocity *= -.13;
     }
-    if (abs(engine.pos - engine.goal) < .00018 && abs(engine.velocity) < .002) {
-      engine.pos = engine.goal;
+    if (abs(engine.pos - levelState.at) < .00018 && abs(engine.velocity) < .002) {
+      engine.pos = levelState.at;
       engine.velocity = 0;
     }
   }
   function step(h, direct) {
-    !!engine.down || advance(direct ? h * engine.speed : h);
+    if(!engine.down && engine.selected!==item){
+      engine.velocity=0;
+      reset(levelState.at);
+      return;
+    }
+    if(!engine.down)advance(h);
     engine.raw = clamp(engine.pos, -(s.overtravel || 0), 1 + (s.overtravel || 0));
     bodyTick(h);
   }
@@ -273,8 +302,8 @@ export function create(engine) {
     return v;
   }
   function scheduleNext() {
-    const moving = abs(cord) + abs(cordV) + abs(engine.velocity) + abs(engine.hoverX - engine.fx) + abs(engine.hoverY - engine.fy) + abs(engine.hot - engine.hover) + abs(+!!engine.down - engine.press) > .0001 || !engine.down && (engine.pos !== engine.goal || bodiesMoving()) || engine.down;
-    moving || engine.selected === item ? wake() : wake(25);
+    const moving = abs(cord) + abs(cordV) + abs(engine.velocity) + abs(engine.hoverX - engine.fx) + abs(engine.hoverY - engine.fy) + abs(engine.hot - engine.hover) + abs(+!!engine.down - engine.press) > .0001 || !engine.down && (engine.pos !== levelState.at || bodiesMoving()) || engine.down;
+    if(moving || engine.selected===item && (levelState.at>0 || abs(fishW)+abs(sagSpeed)>.04))wake();
   }
   function pressButton() {
     releaseT = engine.clock;
@@ -283,7 +312,8 @@ export function create(engine) {
       ripple(waterSource, engine.goal ? 145 : -145);
       launch = .38;
     }
-    state(!engine.goal);
+    levelState.at=1-engine.goal;
+    state(levelState.at);
   }
   function begin(q) {
     dragX = dragY = engine.velocity = cordV = 0;
@@ -307,6 +337,7 @@ export function create(engine) {
       const v = clamp((next - d.prev) / age, -5.2, 5.2);
       engine.velocity = mix(engine.velocity, v, age > .09 || v * engine.velocity < 0 ? .92 : .68);
       engine.pos = d.prev = next;
+      if(+(next>=.5)!==engine.goal)state(next>=.5);
     }
   }
   function release(d, cancel, fresh) {
@@ -319,8 +350,9 @@ export function create(engine) {
       state(d.was);
       return;
     }
-    fresh || (engine.velocity = 0);
-    let finish = engine.pos + (abs(engine.velocity) > .45 ? engine.velocity * s.throwTime : 0) > .5;
+    engine.velocity=0;
+    levelState.at=engine.pos;
+    const finish=levelState.at>=.5;
     motion.matches && +finish !== d.was && effects.wall(.22, 0, false);
     releaseT = engine.clock;
     state(finish);
@@ -353,17 +385,23 @@ export function create(engine) {
 
 // 04 · A solved wave travels across the glass. Surface and tentacles have different inertia.
 function jelly(p,t){
+ const small=compact.matches||engine.dpr<.65;
  const fillLevel=thumb?p:clamp(water,-.017,1.017),lum=thumb?p:clamp(bodyLight);
  const k=ramp(fillLevel,.12,.915),tide=thumb?0:waterTheta+engine.hoverX*.015,f=(a,b)=>color(a,b,k);
- const level=315-169*fillLevel,phase=t*1.22;
- const ridge=new Float32Array(141);
+ const level=486-340*fillLevel,phase=t*1.22;
+ if(item.grip){
+   const top=((level-298)/450+.5)*100+'%';
+   if(item.grip.style.top!==top)item.grip.style.top=top;
+ }
  for(let i=0;i<=140;i++)ridge[i]=waterline(290+i*3,t,fillLevel,tide);
  const boundary=x=>{
    const u=clamp((x-290)/3,0,140),i=floor(u);
    return mix(ridge[i],ridge[min(i+1,140)],u-i)
  };
- const ax=500+(thumb?0:fishX),depth=thumb?-109*p:fishY;
- const ay=clamp(388+depth+4*engine.hoverY,boundary(ax)+62+36*lum,394);
+ const limp=clamp(collapse);
+ const ax=500+fishX;
+ const ay=min(472,max(388+fishY+4*engine.hoverY*(1-limp),boundary(ax)+90-109*limp));
+ const weight=ramp(ay,398,470);
  function tank(n){
   shadow(9,15,24,n?'#0008':'#12606d3f');box(286,77,428,444,112,n?'#0d2247':'#bddfeb');unshadow();
   box(291,81,418,433,112,vert(81,514,...(n?['#0f325b','#084160','#032355']:['#caebf3','#f1fef7','#94dae8'])));
@@ -411,16 +449,16 @@ function jelly(p,t){
         dot(x,y,.29+rand()*.86,'#c4ffff55')
       }
     },sin(t)*3,2*cos(t*.79),.46+.34*k);
-    for(let j=0;j<5;j++){
+    for(let j=0;j<(small?3:5);j++){
       const offset=phase*.68+.74*j;
       engine.c.beginPath();
-      for(let q=0;q<105;q++){
+      for(let q=0;q<105;q+=small?2:1){
         const x=291+q*4,y=454+j*12+6*sin(x*.044+offset)+4*cos(x*.11-t+j)+.33*waveHeight(x);
         if(!q)engine.c.moveTo(x,y);else engine.c.lineTo(x,y)
       }
       stroke(horiz(294,712,'#a3ffee00','#b4faff32','#48ebff19','#8bffff3d','#79dee700'),.91+surge*.65)
     }
-    for(let j=0;j<18;j++){
+    for(let j=0;j<18;j+=small?2:1){
       const x=307+j*23+8*sin(t*.63+j);
       const a=boundary(x),slope=(boundary(x+5)-boundary(x-5))*.1;
       const foot=x-55+26*clamp(slope,-1,1)+17*sin(t*.8+j);
@@ -434,7 +472,7 @@ function jelly(p,t){
        dot(x-a*.35,y-a*.43,a*.26,'#fff')
       })
     }
-for(let i=0;i<149;i++){
+for(let i=0;i<(small?82:149);i++){
     const x=300+R()*400+5*cos(t+i*4),y=515-((R()*390+t*(8+R()*14))%410),size=.23+R()**4*5.12;
     const alpha=.24+R()*.58;
     if(y<level-45)continue;
@@ -448,38 +486,68 @@ for(let i=0;i<149;i++){
     }
    }
   });
+  fade(weight,()=>{
+    glow(ax,493,154,'#10365d9b',.102);
+    glow(ax-12,486,110,'#763b2b94',.074);
+  });
   const breathe=.79*sin(swim)+.21*sin(2*swim+.73)-bulge*.77,stretch=thumb?0:clamp(-fishW*.0009,-.151,.156);
   const neon=ramp(lum,.19,.92);
   const tissue=(a,b)=>color(a,b,neon);
+  // Once a strand touches the floor, pay out the unused length sideways.
+  // The rounded tank corners lift the outer coils. Long arms land first.
+  const free=1-limp;
+  const scale=1+.025*lum;
+  const c=engine.c;
+  function strandPoint(x,y,i,edge=0){
+    const o=origins[i],base=(493-ay)/scale-o.offset;
+    const tail=max(0,y-base);
+    if(!tail){c.lineTo(x+edge,y);return}
+    {
+      const curl=tail*.123+i*2.3;
+      x+=o.side*(tail*o.reach+8*(sin(curl)-o.curl));
+      y=base-o.depth*(1-cos(tail*.14))-.045*tail;
+      const corner=max(0,abs(ax-500+x)-99);
+      y-=corner*corner/167;
+    }
+    const turn=edge?ramp(tail,0,11):0;
+    c.lineTo(x+edge*(1-turn),y+edge*o.side*turn*.65);
+  }
   group(ax,ay,()=>{
    const r=rnd(466);
    // Thin marginal tentacles, staggered by their attachment on the bell.
    const trails=[vert(0,162,tissue('ffd774','90f2ff'),tissue('fa8b69','f7acff'),'#ffe1f300'),vert(0,165,'#fffad1','#fff2edad','#f7fcff00')];
-   for(let i=0;i<47;i++){
-    const b=(r()-.5)*146,s=r()*5,m=44+r()*125;
+   const strands=small?28:47,steps=small?18:28;
+   for(let i=0;i<strands;i++){
+    const b=(r()-.5)*(146+58*limp),s=r()*5,m=44+r()*125;
     engine.c.beginPath();engine.c.moveTo(b,4);
-    for(let j=1;j<=23;j++){
-     const v=j/23,d=v*m,px=b*(1-v*.32)+v*18*sin(s+d*.047-2.3*t)+v*14*sin(v*4.9-t*2)+(thumb?0:stream[j]*v*(.6+.55*m/169));
-     engine.c.lineTo(px,4+d*(1+stretch*.37)+(thumb?0:plume[j]*v))
+    for(let j=1;j<=steps;j++){
+     const v=j/steps,d=v*m,lag=round(23*v);
+     const px=b*(1-v*.32)+v*free*(18*sin(s+d*.047-2.3*t)+14*sin(v*4.9-t*2)+stream[lag]*(.6+.55*m/169));
+     strandPoint(px,4+d*(1+stretch*.37)+plume[lag]*v,i)
     }
-    stroke(trails[i%2],.37+.95*r())
+    stroke(trails[i%2],(small?.58:.37)+.95*r())
    }
+   // A separate seed keeps the long arms in place across rotation.
+   const armSeed=rnd(239);
    // Frilled oral arms, lit through translucent tissue.
    for(let i=0;i<5;i++){
-    let start=i*13-26;
-    const len=114+r()*38;
+    let start=(i*13-26)*(1+limp*.7);
+    const len=114+armSeed()*38;
     const strand=vert(0,len,'#fffde4',tissue('ff815d','f39dff'),'#fff0');
     engine.c.beginPath();
-    for(let j=0;j<=128;j++){
+    for(let j=0;j<=128;j+=small?2:1){
      const q=j<65?j/64:2-j/64,u=q*len;
      let curl=sin(t*2-u*.12+i*1.21),twine=sin(u*.5-t*3+i*.9);
-     let px=start+curl*7+twine*3.2+12*sin(u*.065-t*1.79)*q+(thumb?0:stream[round(q*22)]*q*.94);
-     engine.c.lineTo(px+(j<65?1:-1)*(8+4*twine)*(1-q*.82),u*(1+stretch*.66)+plume[round(q*23)]*q*.76)
+     let px=start+(curl*7+twine*3.2+12*sin(u*.065-t*1.79)*q+stream[round(q*22)]*q*.94)*free+limp*5*sin(u*.12+i);
+     strandPoint(px,u*(1+stretch*.66)+plume[round(q*23)]*q*.76,i,(j<65?1:-1)*(8+4*twine*free)*(1-q*.82))
     }
     engine.c.closePath();fade(.63,()=>fill(strand));stroke(strand,.96)
    }
    // A transparent scalloped bell with curved meridians and a refracting edge.
-   group(0,0,()=>{
+   // The freely swimming shell is a cached plate. In the shallows its
+   // weight spreads over a changing footprint with a wet double rim.
+   const folded=ramp(limp,0,.085);
+   fade(1-folded,()=>group(0,0,()=>{
     const shell=n=>{
      const col=(l,d)=>n?d:l;
      const r=rnd(4851);
@@ -529,8 +597,78 @@ for(let i=0;i<149;i++){
       fade(sin(PI*phi),()=>dot(x*sin(1.57*phi),-80+(80+y)*phi,1.6,'#fffdf4ef'))
      }
     })
-   },0,1+.088*breathe-stretch*.23,1-.129*breathe+stretch*.36)
-  },.071*sin(phase)-engine.hoverX*.066+(thumb?0:fishV*.00109),.69+lum*.34);
+   },0,1+.088*breathe-stretch*.23,1-.129*breathe+stretch*.36));
+   fade(folded,()=>{
+    const spread=88+29*limp+7*free*breathe;
+    const crown=85-54*limp-10*breathe*free;
+    const lean=clamp(fishV*.046+waterTheta*16,-6,6)-11*limp;
+    const top=x=>{
+      const a=x/spread;
+      const roll=limp*(4*sin(10*a+.8)+2.6*sin(17*a-.7)+6*a);
+      return 5-(crown+5)*Math.pow(max(0,1-a*a),.49+.41*limp)+roll*(1-a*a);
+    };
+    const rim=x=>5+(1-(x/spread)**2)*(10+sin(x*.34)*2.4+limp*(3*sin(x*.12+1)-5));
+    const skin=new Path2D();
+    for(let j=0;j<=64;j++){
+     const x=spread*(j/32-1);
+     skin.lineTo(x+lean*(1-(x/spread)**2),top(x));
+    }
+    for(let j=64;j>=0;j--){
+     const x=spread*(j/32-1);
+     skin.lineTo(x,rim(x))
+    }
+    skin.closePath();
+    oval(0,7,spread-4,11,vert(-5,18,'#ffd7a1ad','#9d3733c4','#fda4568a'),'#ffdeb7c9',1.1);
+    fill(vert(-crown,17,'#fff0b1e8','#fdb057e8','#ef6842d2','#cd4336cf','#ffdfafb8'),skin);
+    scope(()=>{
+     c.clip(skin);
+     for(let j=-12;j<=12;j++){
+       const a=j/12,x=a*spread,apex=x*(.18+.51*limp);
+       c.beginPath();
+       c.moveTo(apex+lean,top(apex));
+       c.bezierCurveTo(x*.85,top(x)*.91,x*.84+limp*9*sin(j),rim(x)-13,x,rim(x));
+       stroke(j%3?'#fff9df6b':'#88301d54',j%3?.85:4);
+       stroke('#fffbde99',.74)
+     }
+     for(let i=0;i<4;i++){
+      const x=(i-1.5)*(23+9*limp);
+      oval(x+lean,-crown*.35+3*sin(i),11,9-5*limp,'#ffbc7185','#ffe1adaa',2);
+     }
+     stamp('salt',-134,-96,268,118,()=>{
+       const seed=rnd(614);
+       for(let j=0;j<695;j++)dot(seed()*268-134,seed()*118-96,.3+seed()**4*1.5,'#fff6cf93');
+       grain(-134,-96,268,118,.18);
+     });
+     glow(-spread*.35,-crown*.7,44,'#ffffd598',.28);
+     for(let j=-5;j<5;j++){
+      const x=j*spread*.172;
+      oval(x,rim(x)-2,4,1.7,'#fff3c8af')
+     }
+    });
+    stroke('#fff9d6ee',1.48,skin);
+    c.beginPath();
+    for(let j=0;j<26;j++){
+      const x=spread*(-.84+.024*j);
+      c.lineTo(x+lean*(1-(x/spread)**2),top(x)+4)
+    }
+    stroke('#fffdebbf',2.3);
+    // Front fringe collects in loose overlapping folds outside the skirt.
+    fade(weight*.84,()=>{
+     for(let i=0;i<(small?10:15);i++){
+      const dir=i%2?1:-1,x=dir*(19+(i*33)%77);
+      c.beginPath();c.moveTo(x,rim(x));
+      for(let j=0;j<=24;j+=small?2:1){
+       const u=j/24;
+       const a=x+dir*((64+20*sin(i*8))*u+10*sin(u*11+i*5));
+       const y=494-ay-7*sin(u*10+4*i)**2-4*cos(i*3)-max(0,abs(a)-102)**2/174;
+       c.lineTo(a,mix(rim(x),y,ramp(u,0,.32)))
+      }
+      stroke('#8c402474',1.95);
+      stroke(i%2?'#ffd397':'#fff0b8',.94)
+     }
+    })
+   });
+  },free*(.071*sin(phase)-engine.hoverX*.066+fishV*.00109),scale);
   fade(.27,()=>lineWater(false,vert(level,510,'#c0fffc6d','#92dcee00','#0177ad22'),'#fff'));
   // Draw disconnected highlights on the moving crest.
   for(let q=0;q<12;q++){

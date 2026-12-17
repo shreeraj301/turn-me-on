@@ -29,11 +29,11 @@ export const spec = {
     115
   ],
   "assets": {
-    "casing": "/images/window-seat/casing.e210ed255a.webp?v=r18f",
-    "casingN": "/images/window-seat/casingN.1281e3c74f.webp?v=r18f",
-    "shadeJet": "/images/window-seat/shadeJet.c9a6ec30d9.webp?v=r18f",
-    "shadeJetN": "/images/window-seat/shadeJetN.89b081c3fe.webp?v=r18f",
-    "landscape": "/images/window-seat/landscape.ea86cfd12e.webp?v=r18f"
+    "casing": "/images/window-seat/casing.e210ed255a.webp?v=r18g",
+    "casingN": "/images/window-seat/casingN.1281e3c74f.webp?v=r18g",
+    "shadeJet": "/images/window-seat/shadeJet.c9a6ec30d9.webp?v=r18g",
+    "shadeJetN": "/images/window-seat/shadeJetN.89b081c3fe.webp?v=r18g",
+    "landscape": "/images/window-seat/landscape.ea86cfd12e.webp?v=r18g"
   },
   "span": 1190,
   "phone": 0.81,

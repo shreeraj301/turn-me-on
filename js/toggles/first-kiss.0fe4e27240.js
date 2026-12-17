@@ -43,7 +43,7 @@ export const spec = {
   "sound": true
 };
 
-// Ported from the r18f craft build (build A): two constrained pendulums with
+// Ported from the r18g craft build (build A): two constrained pendulums with
 // independent grips, a gap-dependent magnet, a four-bar lock and a breakaway force.
 export function create(engine) {
   const { PI, abs, box, clamp, cos, dot, effects, fade, glow, grad, grain, group, horiz, line, max, metal, min, motion, oval, rad, rect, s, scope, sin, snap, sqrt, stage, stamp, state, tile, vert, wake } = engine;

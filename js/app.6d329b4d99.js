@@ -3,18 +3,18 @@ let texture;
 // All positions are measured in the same 1000 × 600 space in both views.
 // Order is editorial. Stable slugs carry state and build the links.
 const modules={
-  "aperture": "/js/toggles/aperture.bd83951376.js",
-  "first-kiss": "/js/toggles/first-kiss.72f280acf7.js",
-  "living-tide": "/js/toggles/living-tide.c83b8c7e71.js",
-  "moonfold": "/js/toggles/moonfold.68c10d065d.js",
-  "needle-drop": "/js/toggles/needle-drop.37e426e442.js",
-  "paper-valley": "/js/toggles/paper-valley.8b7fdb02fa.js",
-  "pop-up": "/js/toggles/pop-up.f6af70cee5.js",
-  "pull-cord": "/js/toggles/pull-cord.ab5e91337a.js",
-  "split-flap": "/js/toggles/split-flap.5e28c8b100.js",
-  "test-pattern": "/js/toggles/test-pattern.2f8d5aae5b.js",
-  "under-cover": "/js/toggles/under-cover.2bea50770a.js",
-  "window-seat": "/js/toggles/window-seat.7353e37ae6.js"
+  "aperture": "/js/toggles/aperture.fca7cda365.js",
+  "first-kiss": "/js/toggles/first-kiss.0fe4e27240.js",
+  "living-tide": "/js/toggles/living-tide.ef4a687722.js",
+  "moonfold": "/js/toggles/moonfold.b4ec1da251.js",
+  "needle-drop": "/js/toggles/needle-drop.95338609b8.js",
+  "paper-valley": "/js/toggles/paper-valley.a6ef7bf3e3.js",
+  "pop-up": "/js/toggles/pop-up.ddc66bf0ab.js",
+  "pull-cord": "/js/toggles/pull-cord.ecaa3e2e89.js",
+  "split-flap": "/js/toggles/split-flap.c31328f35a.js",
+  "test-pattern": "/js/toggles/test-pattern.1a032e32a7.js",
+  "under-cover": "/js/toggles/under-cover.bd53eb5e43.js",
+  "window-seat": "/js/toggles/window-seat.91ddad99a8.js"
 };
 const posters={
   "split-flap": [
@@ -22,20 +22,20 @@ const posters={
     "/images/split-flap/pose-1.545997a1e8.webp"
   ],
   "living-tide": [
-    "/images/living-tide/pose-0.1943b830fb.webp",
-    "/images/living-tide/pose-1.794e664694.webp"
+    "/images/living-tide/pose-0.af93200a7a.webp",
+    "/images/living-tide/pose-1.d60b18d31e.webp"
   ],
   "needle-drop": [
-    "/images/needle-drop/pose-0.316aad3d45.webp",
-    "/images/needle-drop/pose-1.c425832928.webp"
+    "/images/needle-drop/pose-0.c06df45398.webp",
+    "/images/needle-drop/pose-1.867b696e35.webp"
   ],
   "aperture": [
-    "/images/aperture/pose-0.1d7f7fc926.webp",
-    "/images/aperture/pose-1.dc900bb40b.webp"
+    "/images/aperture/pose-0.e59c5305d5.webp",
+    "/images/aperture/pose-1.6e4b4bf65a.webp"
   ],
   "pop-up": [
-    "/images/pop-up/pose-0.1c4eca8ff9.webp",
-    "/images/pop-up/pose-1.640dc19612.webp"
+    "/images/pop-up/pose-0.5fab4499d4.webp",
+    "/images/pop-up/pose-1.2923f23099.webp"
   ],
   "window-seat": [
     "/images/window-seat/pose-0.f477d51355.webp",
@@ -54,12 +54,12 @@ const posters={
     "/images/pull-cord/pose-1.f5c6735765.webp"
   ],
   "paper-valley": [
-    "/images/paper-valley/pose-0.177d0cc61b.webp",
-    "/images/paper-valley/pose-1.3b0aca7e3c.webp"
+    "/images/paper-valley/pose-0.85bd9cb9ab.webp",
+    "/images/paper-valley/pose-1.4cbac396e0.webp"
   ],
   "under-cover": [
-    "/images/under-cover/pose-0.74e26c26a9.webp",
-    "/images/under-cover/pose-1.27b0d5ec2c.webp"
+    "/images/under-cover/pose-0.b58ae27672.webp",
+    "/images/under-cover/pose-1.2bd018db31.webp"
   ],
   "test-pattern": [
     "/images/test-pattern/pose-0.565d90d778.webp",

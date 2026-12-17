@@ -20,12 +20,12 @@ export const spec = {
   "throwTime": 0.071,
   "tilt": 1.6,
   "assets": {
-    "valley": "/images/paper-valley/valley.a8f551224d.webp?v=r18f",
-    "valleyN": "/images/paper-valley/valleyN.c2f101d145.webp?v=r18f",
-    "rim": "/images/paper-valley/rim.831a63f933.webp?v=r18f",
-    "rimN": "/images/paper-valley/rimN.861856eff7.webp?v=r18f",
-    "disc": "/images/paper-valley/disc.8f9ad2a921.webp?v=r18f",
-    "discN": "/images/paper-valley/discN.3dbd77ecac.webp?v=r18f"
+    "valley": "/images/paper-valley/valley.a8f551224d.webp?v=r18g",
+    "valleyN": "/images/paper-valley/valleyN.c2f101d145.webp?v=r18g",
+    "rim": "/images/paper-valley/rim.831a63f933.webp?v=r18g",
+    "rimN": "/images/paper-valley/rimN.861856eff7.webp?v=r18g",
+    "disc": "/images/paper-valley/disc.8f9ad2a921.webp?v=r18g",
+    "discN": "/images/paper-valley/discN.3dbd77ecac.webp?v=r18g"
   },
   "scale": 1.01,
   "cursor": "ew-resize",
@@ -45,6 +45,8 @@ export const spec = {
 export function create(engine) {
   const { PI, TAU, abs, box, clamp, color, cos, dot, fade, gloss, glow, grad, grain, group, horiz, line, lit, mix, motion, oval, part, path, plinth, poly, pow, rad, ramp, rect, rnd, s, scope, shadow, sin, stamp, star, state, thumb, track, unshadow, vert, wake } = engine;
 
+  // The accordion folds shear slightly as the carrier crosses the track.
+  let flex=0, flexV=0;
   let armed=false;
   function cue(...args){
     if(armed&&engine.visible)engine.effects.contact(s.model,...args)
@@ -76,6 +78,7 @@ export function create(engine) {
     }
   }
   function reset(p) {
+    flex=flexV=0;
     armed=false;last=p;seat=p;distanceSinceRub=nextGrain=0;
   }
   function advance(h) {
@@ -96,6 +99,8 @@ export function create(engine) {
   function step(h, direct) {
     if(!engine.down)advance(h);
     engine.raw = clamp(engine.pos, -(s.overtravel || 0), 1 + (s.overtravel || 0));
+    flexV+=(-205*flex-15*flexV-136*clamp(engine.velocity,-4,4))*h;
+    flex+=flexV*h;
     listen();
   }
   function light() {
@@ -105,7 +110,8 @@ export function create(engine) {
   }
   function scheduleNext() {
     const moving = abs(engine.velocity) + abs(engine.hoverX - engine.fx) + abs(engine.hoverY - engine.fy) + abs(engine.hot - engine.hover) + abs(+!!engine.down - engine.press) > .0001 || !engine.down && engine.pos !== engine.goal;
-    moving ? wake() : wake(36);
+    if(moving||abs(flexV)+abs(flex)>.004)wake();
+    else if(engine.selected===engine.item)wake(36);
   }
   function pressButton() {
     armed=true;
@@ -218,9 +224,34 @@ function valley(p,t){
     },-.04,s)
    }
   });
-  const slide=peek*6+p*10-5,lift=touch*2+1;
+  const slide=peek*6+p*10-5+flex,lift=touch*2+1;
   group(slide,lift,()=>{
    lit('valley',65,134,870,332,k);
+   // Rag stock, with dark scores and a bright torn lip on the mountains.
+   stamp('rag',108,180,783,287,()=>{
+    const r=rnd(13459);
+    const face=new Path2D('M100 213L211 244L273 218L282 194L315 227L358 223L395 238L421 215L485 260L539 223L590 184L648 231L671 246L795 208L885 213V462H743L608 395L623 345L401 343L384 404L276 464H100Z');
+    engine.c.clip(face);
+    for(let i=0;i<2300;i++){
+     const x=117+r()*756,y=182+r()*275,a=r()*PI,w=.8+4*r();
+     line(x,y,x+w*cos(a),y+w*sin(a),i%3?'#fff5ca46':'#1a102834',.37+r()*.45)
+    }
+    for(const [x,y,u,v] of [[282,194,286,264],[363,224,377,292],[421,215,419,295],[590,184,600,279],[590,184,538,273],[648,231,628,268],[222,246,236,316],[330,349,362,403],[629,359,692,392]]){
+      poly([x,y,u,v,u+12,v+9],horiz(x-4,x+8,'#00061f2f','#25070808'));
+      line(x,y,u,v,'#0b172c47',1.27);
+      line(x-1,y,u-1,v,'#fffcebbf',.94);
+      for(let j=0;j<22;j++){
+        const f=r(),a=mix(x,u,f),b=mix(y,v,f);
+        line(a-1,b,a-2-r()*2,b+r()*2,'#fffdeb88',.56)
+      }
+    }
+   },0,0,.83-.43*k);
+   // The cabins sit on folded tabs. Cast shadows shorten under the disc.
+   for(const [x,y,w] of [[325,348,36],[658,360,39],[474,350,24]]){
+    const dir=clamp((x-X)/324,-1,1);
+    glow(x+dir*8,y+2,w*1.48,'#1220328c',.26);
+    glow(x,y,w,'#1f111689',.091);
+   }
    // Wind at different depths in the cut paper forest.
    for(const [x,y,h] of [[225,425,51],[239,445,63],[261,457,48],[743,450,59],[759,448,68],[780,444,52],[427,343,23],[585,337,21]]){
     const bent=sin(.98*t+x*.08)*.02+sin(t*1.67+.02*x)*.009;
@@ -231,7 +262,7 @@ function valley(p,t){
       poly([0,a,-w,b,-w*.25,b-2],color('2e5944','254483',k));
       fade(amber,()=>line(0,a,(X<x?-1:1)*w,b,'#f7aa526a',1.2))
      }
-    },bent)
+    },bent+flex*.019)
    }
    fade(amber,()=>{
     rect(111,140,783,317,vert(150,449,'#f1662800','#ffac6152','#bb433431','#ff733b66'));
@@ -276,6 +307,10 @@ function valley(p,t){
   });
   // Warm alpenglow is strongest between the two detents.
   fade(.55*amber,()=>{rect(110,141,780,323,vert(145,412,'#ff633613','#ffbe3736','#f73f531b'))});
+  // Light scattered through the cut edges, then refracted by the cover.
+  fade(.24+.39*amber,()=>{
+   glow(X+flex*9,238,218,k>.68?'#a4c7ff63':'#ffdb838f',.64)
+  });
   const v=peek*38-p*19;
   group(v,0,()=>{
    path('M108 233Q238 125 624 155L442 165Q247 179 158 298Z',grad(257,146,285,239,'#fffef549','#fff0'));
@@ -286,8 +321,14 @@ function valley(p,t){
  lit('rim',98,121,804,358,k);
  stamp('glaze',97,117,806,364,()=>{
   const shape=new Path2D();shape.roundRect(104,126,792,348,174);shape.roundRect(122,146,756,308,154);
-  engine.c.clip(shape,'evenodd');grain(101,123,800,350,.031,.69)
+  engine.c.clip(shape,'evenodd');grain(101,123,800,350,.094,.69);
+  const r=rnd(271);
+  for(let i=0;i<980;i++){
+   const x=101+r()*798,y=123+r()*350;
+   dot(x,y,.19+r()**4*.95,i%3?'#632a1545':'#fffde7ab')
+  }
  });
+ box(120,142,760,316,158,null,grad(179,153,794,441,'#fffef4ac','#8459374d','#3122317b','#fff8e983'),2.3);
  box(125,148,750,304,152,null,vert(148,451,'#fffa','#f4fac000','#d4eff94f'),1.1);
  path('M259 152Q289 145 341 147H625',null,horiz(267,625,'#fff0','#fffe','#fff0'),2.6);
  group(X,Y,()=>{
@@ -329,6 +370,11 @@ function valley(p,t){
     path('M-95 -45Q-58 -123 37 -105Q-41 -105 -87 -35Z',grad(-80,-112,-38,-49,'#fff7','#fff0'));
     oval(-57,-72,10,4,'#fffff828')
    });
+   dot(0,0,122,null,grad(-60,-94,69,118,'#fffadce6','#fff4bc11','#46231e69','#f5b271bc'),1.35);
+   group(0,0,()=>{
+    path('M-108 -40 Q-84 -107 -8 -114',null,grad(-105,-43,-8,-114,'#fff0','#fffed8bf','#fff0'),2.15);
+    path('M35 110 Q92 91 108 40',null,'#fff9df55',1.62);
+   },peek*.35-flex*.09);
    gloss(0,0,124,.36+engine.hover*.15)
   },0,r)
  });

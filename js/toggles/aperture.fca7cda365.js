@@ -25,7 +25,7 @@ export const spec = {
   "throwTime": 0.062,
   "tilt": 3.2,
   "assets": {
-    "optics": "/images/aperture/optics.c9fd65cff3.webp?v=r18f"
+    "optics": "/images/aperture/optics.c9fd65cff3.webp?v=r18g"
   },
   "scale": 1.24,
   "cursor": "grab",
@@ -48,7 +48,7 @@ export const spec = {
 export function create(engine) {
   const { TAU, abs, clamp, color, cos, dot, fade, fill, gloss, glow, grad, group, line, mix, motion, oval, part, path, plinth, poly, pow, rad, rect, rnd, round, s, scope, sin, snap, stamp, state, stroke, thumb, track, vert, wake, write } = engine;
 
-  let iris = 0, cam = 0;
+  let iris = 0, cam = 0, pinSpeed=0;
   const arcTravel = TAU * 8 / 30;
   let armed=false;
   function cue(...args){
@@ -74,6 +74,7 @@ export function create(engine) {
   }
   function reset(p) {
     armed=false;groove=round(8*p);lastIris=p;
+    pinSpeed=0;
     cam = iris = p;
   }
   function bodyTick(dt) {
@@ -83,7 +84,11 @@ export function create(engine) {
       // Small clearance between the control ring and follower pin.
       cam = clamp(cam, engine.raw - .006, engine.raw + .006);
       (!engine.down || abs(8 * engine.raw - round(8 * engine.raw)) < .027) && (cam = snap(cam, engine.raw, 39, h));
-      iris = snap(iris, clamp(cam), engine.down ? 88 : 53, h);
+      // Blade pack follows the cam with a little play at the reversal.
+      const w=engine.down?105:74;
+      pinSpeed+=((clamp(cam)-iris)*w*w-1.53*w*pinSpeed)*h;
+      iris=clamp(iris+h*pinSpeed);
+      if(abs(iris-cam)<.00009 && abs(pinSpeed)<.004){iris=clamp(cam);pinSpeed=0}
     }
   }
   function bodiesMoving() {
@@ -205,6 +210,12 @@ function lens(p,t){
       line(-1.65,-236,-1.43,-227,'#ffffff2d',.75)
      },angle)
     }
+    const r=rnd(372);
+    for(let j=0;j<330;j++){
+      const a=r()*TAU,d=216+r()*22;
+      engine.c.beginPath();engine.c.arc(0,0,d,a,a+.001+r()**4*.042);
+      stroke(j%4?'#fff4db38':'#100d0c89',.32+r()*.62);
+    }
     const stops=['1.4','2','2.8','4','5.6','8','11','16','22'];
     for(let i=0;i<9;i++)group(0,0,()=>{
      write(stops[i],.45,-200.2,'15px Mono,monospace','#050509');
@@ -230,6 +241,12 @@ function lens(p,t){
    const x=engine.hoverX*90+34*cos(a);
    rect(-241,-241,482,482,grad(x-184,-155,x+137,186,'#afbacc17','#fff0','#00001731','#fff0','#ffddb112'))
   });
+  // A fixed light grazes the high ridges of the rotating anodised band.
+  const rake=grad(-176,-177,162,184,'#fff1d0c7','#dfedff21','#0a0a105a','#05040a8e','#ffc28f94');
+  dot(0,0,238.5,null,rake,2.21);
+  dot(0,0,223,null,rake,1.44);
+  dot(0,0,181,null,grad(-122,-135,115,141,'#030209','#090915','#b6b2a4','#fff9ea'),2);
+  dot(0,0,178.7,null,'#000007bd',2.6);
   poly([-4.4,-166,4.4,-166,0,-175],'#ff892e');
   dot(0,-158,2.7,'#ff6326');
   scope(()=>{
@@ -254,13 +271,25 @@ function lens(p,t){
     const light=(cos(d*i+phi+engine.hoverX*.41+1.16)+1)/2;
     fill(grad(size+26,-10,0,131,color('211e24','494750',light),color('090c16','292937',light),'#1e1c29','#060712'),A);
     scope(()=>{
+     engine.c.clip(A);
+     // A honed edge faces its own neighbour. The overlap occludes one side.
+     if(engine.dpr>=1)fade(.27+light*.38,()=>{
+       stamp('brushing',-144,-144,288,288,()=>{
+        const seed=rnd(853);
+        for(let j=0;j<570;j++){
+         const x=seed()*288-144,y=seed()*288-144;
+         line(x,y,x+24,y+57,seed()>.6?'#f6efd337':'#00061e44',.3+seed()*.42)
+        }
+       })
+     });
      engine.c.beginPath();engine.c.moveTo(size,0);engine.c.quadraticCurveTo(cx,cy,ex,ey);
-     stroke('#02020a65',6);stroke('#000009bf',2.1);
-     fade(.17+.31*light,()=>{
+     stroke('#02020a39',15);stroke('#02020a86',6);stroke('#000009ec',2.7);
+     line(size,0,size*C,size*S,grad(size,0,size*C,size*S,'#211a20','#ffeac5','#b39979'),1.9);
+     fade(.29+.46*light,()=>{
       engine.c.beginPath();engine.c.moveTo(size-.55,1.5);engine.c.quadraticCurveTo(cx-3,cy+2,ex-2,ey+2);
       stroke('#bdcbd4',.84)
      });
-     for(let l=0;l<4;l++){
+     for(let l=0;l<(engine.dpr<1?1:4);l++){
       engine.c.beginPath();engine.c.moveTo(size-l*1.7-5,5+l);engine.c.quadraticCurveTo(cx-7-2*l,cy+6,ex-l,ey+7);
       stroke('#d8d8e211',.51)
      }
@@ -282,6 +311,24 @@ function lens(p,t){
     for(const [u,r,F] of [[1.33,43,'#27d7f738'],[-1.23,44,'#8438df5e'],[-.94,13,'#f75e653b'],[1,8,'#9bceff4a'],[-.83,6,'#d2ffa783']]){
      glow(refX*u,refY*u,r,F)
     }
+   });
+   // A fine common grind is enough when the blades are subpixel.
+   if(engine.dpr<1)stamp('satin',-144,-144,288,288,()=>{
+    const seed=rnd(853);
+    for(let j=0;j<280;j++){
+     const x=seed()*288-144,y=seed()*288-144;
+     line(x,y,x+26,y+34,'#f6efd321',.49)
+    }
+   });
+   // Ghost images move in opposition on the front and rear elements.
+   const shift=engine.hoverX*21+8*pin, lift=engine.hoverY*14;
+   group(shift,lift,()=>{
+    path('M-108 -61Q-61 -144 39 -116L20 -94Q-44 -107 -86 -47Z',grad(-86,-89,5,-67,'#8fdeff43','#5254ce17','#a8a1ff09'));
+    path('M-85 -86Q-40 -126 21 -117',null,grad(-85,-86,21,-117,'#d0f6ff00','#a4ece5bd','#c286ff20'),2.2);
+   });
+   group(-shift*.62,-lift*.83,()=>{
+    dot(50,40,67,null,grad(18,-13,83,92,'#6145ed00','#633df309','#ab60ff54','#ff9f5d31'),1.41);
+    path('M36 105Q97 97 111 27L116 35Q108 104 36 105',vert(26,104,'#b6daff18','#5881ff69','#ff8f5152'));
    });
    // Coated interfaces move by different parallax factors.
    group(engine.hoverX*10,engine.hoverY*13,()=>{

@@ -55,3 +55,4 @@ The full work list is in [NEXT-ROUND.md](NEXT-ROUND.md). In short: one JS file p
 
 Use `feat: add a new switch, handle with care` for a new toggle.
 - Focus follows navigation only after a key press. After a swipe or tap no focus ring is drawn (Safari draws it for any focus set by code). Decided by Shreeraj, 17 Dec.
+- Round 19, Agent A merged 17 Dec: Pop Up timer, auto-pop and breads; Under Cover holds where released, sunset at half, three night scenes; Living Tide drains and squeezes, drag holds any level; realism pass on Paper Valley, Needle Drop, Aperture. Grid posters re-rendered. Edition r18g. Sound cues for the sound pass are in docs/history/round-19-agent-a.md.

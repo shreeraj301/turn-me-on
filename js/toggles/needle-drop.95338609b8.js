@@ -29,8 +29,8 @@ export const spec = {
     405
   ],
   "assets": {
-    "deck": "/images/needle-drop/deck.b9cb2de9a5.webp?v=r18f",
-    "tone": "/images/needle-drop/tone.361dabd49c.webp?v=r18f"
+    "deck": "/images/needle-drop/deck.b9cb2de9a5.webp?v=r18g",
+    "tone": "/images/needle-drop/tone.361dabd49c.webp?v=r18g"
   },
   "span": 1190,
   "phone": 0.945,
@@ -67,6 +67,8 @@ export function create(engine) {
       raised: 0,
       contact: !!p,
       parked: !p,
+      suspension:0,
+      springV:0,
       wait: 0
     });
   }
@@ -156,13 +158,17 @@ export function create(engine) {
       readyArm && (B.arm = snap(B.arm, p, hand ? 135 : 68, h, .0001));
       if (seated && B.wait>.04 && B.raised < .028 && !B.contact) {
         B.contact = true;
+        B.springV=26;
         impact("vinyl", 1, .16, 1);
       }
       if (free && B.raised < .045 && !B.parked) {
         B.parked = true;
+        B.springV=16;
         impact("seat", .96, .23, 1.28, 9);
       }
-      moving = B.rpm !== +motor || B.raised !== +lift || abs(B.arm - p) > .0001 || !lift && B.wait < .05;
+      B.springV+=(-970*B.suspension-23*B.springV)*h;
+      B.suspension+=B.springV*h;
+      moving = abs(B.suspension)+abs(B.springV)>.002 || B.rpm !== +motor || B.raised !== +lift || abs(B.arm - p) > .0001 || !lift && B.wait < .05;
     }
     B.done = !(moving || engine.pos !== engine.goal || abs(engine.velocity) > .001);
   }
@@ -219,7 +225,9 @@ export function create(engine) {
   };
 
 function turntable(p,t){
- const a=B.arm*.3485,u=B.raised,X=468,Y=298;
+ // A tiny off-centre groove nudges the stylus once per revolution.
+ const runout=B.contact&&!motion.matches?.0028*sin(B.theta+.24):0;
+ const a=B.arm*.3485+runout,u=B.raised,X=468,Y=298;
  foot(226,61,548,478,39);
  part('deck',220,48,560,504);
  stamp('brushed',247,80,502,436,()=>{
@@ -235,18 +243,55 @@ function turntable(p,t){
  const run=ramp(B.rpm,0,.84);
  box(681+run*32,462,14,8,3,vert(461,471,'#391710','#ff6739','#ac2708'));
  fade(run,()=>glow(704,466,34,'#ff712473',.33));
- stamp('vinyl',262,92,412,412,()=>{
+ stamp('mat',248,78,441,446,()=>{
+  shadow(3,7,9,'#110b08ac');dot(X,Y+3,199,'#141111');unshadow();
+  dot(X,Y,201,null,grad(302,166,648,425,'#fff2d1','#494141','#0e0c0d','#86796b','#221c17'),3.25);
+  for(let j=0;j<192;j++){
+   const a=j*TAU/192;
+   line(X+198*cos(a),Y+198*sin(a),X+201*cos(a),Y+201*sin(a),'#fff4da69',.88)
+  }
+
   dot(X,Y,197,rad(X-42,Y-95,332,'#222024','#09090c','#121013'),'#050509',2);
   const rand=rnd(32);
   for(let i=0;i<225;i++){
    let radius=68+i*.567;
    dot(X,Y,radius,null,i%2?'#100d0eae':'#ffefd51f',rand()*.49+.1)
   }
+  for(let j=0;j<38;j++){
+    const d=73+rand()*117;
+    dot(X,Y,d,null,j%2?'#aaa5c214':'#00020b44',1.2+rand()*2.1)
+  }
   for(let r of [70,98,123,151,179,192,194]){
    dot(X,Y,r,null,'#0000009c',2.05);dot(X,Y,r+1.5,null,'#eee5cc54',.48)
   }
   scope(()=>{dot(X,Y,196);engine.c.clip();grain(270,101,402,402,.14,.68)})
  });
+ // Eccentric lead-in lines and dust travel with the pressing.
+ group(X,Y,()=>{
+  // On small canvases draw only visible flecks. A full spinning transparent
+  // layer would resample the entire disc to move a handful of dust motes.
+  if(engine.dpr<1){
+   const dust=rnd(328);
+   for(let i=0;i<24;i++){
+    const a=dust()*TAU,d=74+dust()*119;
+    dot(d*cos(a),d*sin(a),.67,'#fff7ea78')
+   }
+   dot(.64,-.47,75,null,'#ae968e47',.86);
+   engine.path('M82 -124Q98 -127 107 -129M-64 145L-50 134',null,'#fff4d046',.68);
+  }else stamp('wear',-199,-199,398,398,()=>{
+   const r=rnd(328);
+   for(let i=0;i<176;i++){
+     const a=r()*TAU,d=74+r()*119;
+     dot(d*cos(a),d*sin(a),.22+r()**3*.71,'#fff7ea72');
+     if(i<13){
+      engine.c.beginPath();engine.c.arc(1,0,d,a,a+r()*.15);
+      stroke('#ffedd548',.52)
+     }
+   }
+   for(let i=0;i<4;i++)dot(.64,-.47,72+i*2.1,null,'#ae968e47',.65);
+   engine.path('M82 -124Q98 -127 107 -129M-64 145L-50 134M-61 146L-53 140',null,'#fff4d046',.68)
+  })
+ },B.theta);
  // Directional highlights across the circular grooves.
  group(X,Y,()=>{
   stamp('rake',-202,-202,404,404,()=>{
@@ -265,9 +310,17 @@ function turntable(p,t){
      engine.c.beginPath();engine.c.arc(0,0,radius,angle-r()*.31,angle+r()*.32);stroke(i%2?'#301e1255':'#fff6e552',r()*.55)
     }
    }
+   // The grazing light from the window catches only the groove walls.
+   for(const phase of [0,PI]){
+    for(let i=0;i<102;i++){
+     const d=71+i*1.21,a=phase+.19+.041*sin(i*.063);
+     engine.c.beginPath();engine.c.arc(0,0,d,a-.11-r()*.08,a+.09+r()*.15);
+     stroke(i%2?'#16090983':'#b7daff6b',.57+r()*.32)
+    }
+   }
    for(let radius of [98,123,151,179,192])dot(0,0,radius,null,'#06040380',1.1)
   })
- },.781+engine.hoverX*.146+engine.hoverY*.065);
+ },.781+engine.hoverX*.146+engine.hoverY*.065+.027*B.rpm*sin(B.theta));
  group(X,Y,()=>{
   stamp('label',-71,-71,142,142,()=>{
    dot(0,0,67.3,'#ce381c','#180703',1.4);dot(0,0,66.7,rad(-20,-48,135,'#f45727','#d93b15','#922207'),'#ffc297',.42);
@@ -288,11 +341,16 @@ function turntable(p,t){
   stamp('armShade',-78,-100,177,440,()=>{
     shadow(6,7,5,'#0a06099e');part('tone',-42,-79,94,390);unshadow();
     engine.c.globalCompositeOperation='source-in';rect(-78,-100,177,440,'#090306');engine.c.globalCompositeOperation='source-over'
-  },u*2.5,u*5.8,.52);
+  },u*3.5,u*7.8,.56-.12*u);
+  fade(1-u,()=>glow(5,295,32,'#080204ed',.51));
   group(0,0,()=>{
    part('tone',-42,-79,94,390);
+   // The polished tube picks up the warm label and the overhead strip.
+   engine.path('M1 22C2 97 26 145 7 237',null,vert(22,237,'#fff8d919','#fffbe6d9','#ffd6a228'),1.31);
+   line(-7,278,12,278,'#fff2cf60',.82);
+   line(-6,280,11,280,'#66151160',.92);
    fade(.23+.24*u,()=>{line(4,93,10,149,'#fcf3d959',1.1);box(-8,247,23,16,4,vert(247,263,'#ffe5c29b','#ffffff00'))});
-  },0,1+u*.012,1-u*.012);
+  },0,1+u*.012,1-u*.012+B.suspension*.004);
  },a);
  dot(699,149,16,grad(683,143,714,150,'#5c574e','#faf5eb','#a1958a','#e4dcd1','#817566'),'#fff6d791',.55);
  for(let i=0;i<8;i++)dot(699,149,i*1.6+2,null,'#21120229',.36);

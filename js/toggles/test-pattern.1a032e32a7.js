@@ -27,8 +27,8 @@ export const spec = {
     108
   ],
   "assets": {
-    "tele": "/images/test-pattern/tele.fdf5d7aca9.webp?v=r18f",
-    "key": "/images/test-pattern/key.893134851d.webp?v=r18f"
+    "tele": "/images/test-pattern/tele.fdf5d7aca9.webp?v=r18g",
+    "key": "/images/test-pattern/key.893134851d.webp?v=r18g"
   },
   "span": 1150,
   "phone": 0.97,
