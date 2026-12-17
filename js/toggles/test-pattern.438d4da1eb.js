@@ -55,6 +55,7 @@ export function create(engine) {
       done: true,
       mute: false,
       lamp: p,
+      raster:p,
       lit: p,
       depth: p * .46,
       keyV: 0,
@@ -121,7 +122,7 @@ export function create(engine) {
       joints(engine.goal);
       return;
     }
-    B.lamp = B.line = +engine.goal;
+    B.raster=B.lamp = B.line = +engine.goal;
   }
   function releaseBody(d, cancel, fresh) {
     const dest = d.tripped ? engine.goal : d.was;
@@ -165,6 +166,10 @@ export function create(engine) {
       impact("tube", .83, -.1, 1);
     }
     B.sent || (B.lit = 0);
+    // A single reversible sweep allows a power-up during phosphor decay.
+    const dir=B.lit?1:-1;
+    B.raster=engine.selected===item?clamp(B.raster+dir*h/(B.lit?.81:1.32)):+B.lit;
+    moving=moving||B.raster!==+B.lit;
     B.line = snap(B.line, +B.lit, B.lit ? 11 : 15, h, .0001);
     B.lamp = snap(B.lamp, +B.lit, B.lit ? 6.5 : 10, h, .0006);
     B.ringV += (-510 * B.ring - 20 * B.ringV) * h;
@@ -225,7 +230,7 @@ export function create(engine) {
   };
 
 function television(p,t){
- const x=453,y=286,w=413,h=291,d=B.depth,l=B.line;
+ const x=453,y=286,w=413,h=291,d=B.depth,l=B.raster;
  ground(500,501,320,1.23);ground(316,499,71);ground(687,499,71);
  part('tele',191,72,618,446);
  // The Bakelite key has two separate stops. The rim never moves.
@@ -238,13 +243,24 @@ function television(p,t){
  scope(()=>{
    box(x-w/2,y-h/2,w,h,47);engine.c.clip();
    rect(x-210,y-155,424,311,rad(416,224,285,'#343134','#13151b','#080b11'));
-   const band=ramp(l,0,.39),height=h*ramp(l,.22,.926),width=w*band;
-   if(l>.0001){
-    const transient=1-ramp(l,.5,.95);
-    const shift=B.ring*19;
+   // Shutdown from the key detent: line at 158 ms, spot at 409 ms.
+   const band=ramp(l,.69,.78),height=h*ramp(l,.88,1),width=w*band;
+   const energy=ramp(l,0,.69);
+   fade(energy*(1-ramp(l,.71,.82)),()=>{
+    glow(x,y,49,'#76dcff59',.79);
+    glow(x,y,13,'#bcfff5cf');
+    dot(x,y,1.3+2.3*energy,'#fffef2')
+   });
+   if(l>.69){
+    const transient=1-ramp(l,.875,1);
+    const shift=B.lit?Math.sin(l*164)*5*transient*ramp(l,.77,.94):0;
     scope(()=>{
      box(x-width/2,y-height*.5+shift,width+.15,height+.15,min(height/3,width/3,46));engine.c.clip();
      // The phosphor grating, curved bars, vignetting and scan lines are cached as one layer.
+     engine.c.save();
+     engine.c.translate(x,y+shift);
+     engine.c.scale(band,max(.001,height/h));
+     engine.c.translate(-x,-y);
      stamp('tube',241,134,425,309,()=>{
       const palette=['#fff5d5','#ffe447','#55f4e3','#7ee663','#e13d9d','#f54136','#3768ef'];
       for(let i=0;i<7;i++){
@@ -256,15 +272,20 @@ function television(p,t){
       for(let j=136;j<444;j+=2.25){
        engine.c.beginPath();engine.c.moveTo(238,j);engine.c.quadraticCurveTo(450,j+(j-y)*.098,670,j);stroke('#1e0a3865',.87);
       }
-      for(let j=243;j<664;j+=2.1)line(j,138,j,440,'#2414303f',.49);
+      for(let j=243;j<664;j+=2.1){
+       line(j,138,j,440,'#2414304d',.56);
+       line(j+.6,138,j+.6,440,'#ff957431',.52);
+       line(j+1.3,138,j+1.3,440,'#9affed36',.52)
+      }
       rect(240,136,429,309,rad(437,270,252,'#fffdd918','#00003c09','#12061ab3'));
       grain(241,134,425,310,.22);
-     },0,shift);
+     });
+     engine.c.restore();
      fade(transient,()=>rect(240,130,430,320,'#fcfff791'));
      fade(transient,()=>glow(x,y+shift,227,'#fcffd7c3',.09));
     });
-    if(l<.8){
-     fade(ramp(l,0,.065)*(1-ramp(l,.32,.8)),()=>{
+    if(l<1){
+     fade(ramp(l,.69,.73)*(1-ramp(l,.88,.97)),()=>{
       glow(x,y+shift,width*.6+23,'#affeff99',.075);
       line(x-width*.48,y+shift,x+width*.48,y+shift,'#faffef',2.6);
       glow(x,y+shift,34,'#b0ffea');dot(x,y+shift,3,'#fff')
@@ -274,17 +295,32 @@ function television(p,t){
    const hx=engine.hoverX*11,hy=engine.hoverY*7;
    rect(241,133,424,310,grad(261,148,582,440,'#bce3ff13','#fff0','#15132643'));
    group(hx,hy,()=>{
+     path('M386 149Q511 137 606 157L577 167Q495 149 386 149',vert(140,166,'#fff7ee4c','#fff0'));
+     path('M254 313Q245 241 267 183',null,vert(180,316,'#fff0','#e3efff48','#fff0'),2.7);
      path('M249 285Q243 167 282 154Q322 137 444 146L405 179Q307 180 286 202Z',grad(270,136,365,245,'#fffef276','#fffef20a'));
      path('M278 218Q291 182 383 183L368 192Q305 195 278 218','#fff9ec27');
      path('M579 422 Q654 410 654 332L649 393Q639 428 590 428Z','#ecf4ff2d')
    });
-   track(x-w*.5,y-h*.5,w,h,46,18,2,6,'#05030acf');
+   stamp('curvedEdge',240,132,428,310,()=>{
+    track(x-w*.5,y-h*.5,w,h,46,18,2,6,'#05030acf');
+    path('M264 363Q273 409 319 418',null,'#b8cfe826',2);
+    path('M640 189Q652 308 639 369',null,'#edfeff24',3);
+   });
    box(x-w*.5+2,y-h*.5+2,w-4,h-4,46,null,'#f1e7da36',1)
  });
  for(let i=0;i<13;i++)for(let j=0;j<5;j++){
   const x=702+13.8*j,y=150+13.3*i;
   engine.c.beginPath();engine.c.arc(x,y,4.14,.4,2.5);stroke('#ffb89e85',.8)
  }
+ stamp('polish',687,124,94,310,()=>{
+  const r=engine.rnd(931);
+  for(let i=0;i<145;i++){
+   const x=694+76*r(),y=135+289*r();
+   line(x,y,x+r()*3,y-.42,i%2?'#79270650':'#ffe7b768',.59)
+  }
+  line(699,337,765,337,'#69240958',1);
+  line(699,338,765,338,'#fff2d676',.75)
+ });
  gleam(691,137,78,192,13,.08)
 }
 

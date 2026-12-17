@@ -122,7 +122,7 @@ export function create(engine) {
     swing = clamp(swing + omega * h, -.1, .1);
     flexV += (205 * (.024 * -chainV + omega * 12 - flex) - flexV * 10) * h;
     flex = clamp(flex + flexV * h, -19, 19);
-    rollV += (131 * (.004 * -chainX + chainV * .00062 - weightRoll) - rollV * 6.3) * h;
+    rollV += (131 * (.004 * -chainX + chainV * .00062 - weightRoll) - rollV * 5.7) * h;
     weightRoll = clamp(weightRoll + rollV * h, -.8, .8);
     bobV += (-685 * bob - 22 * bobV) * h;
     bob += bobV * h;
@@ -138,7 +138,7 @@ export function create(engine) {
       abs(cord) + abs(cordV) < .025 && (cord = cordV = 0);
     }
     const off = autoPull ? autoPull.before : engine.goal;
-    filament = snap(filament, 1 - off, off ? 10.8 : 27, h);
+    filament = snap(filament, 1 - off, off ? 8.9 : 27, h);
     heat = snap(heat, filament, off ? 14 : 20, h);
   }
   function reset(p) {
@@ -184,7 +184,7 @@ export function create(engine) {
   }
   function scheduleNext() {
     const moving = abs(cord) + abs(cordV) + abs(engine.velocity) + abs(engine.hoverX - engine.fx) + abs(engine.hoverY - engine.fy) + abs(engine.hot - engine.hover) + abs(+!!engine.down - engine.press) > .0001 || !engine.down && (engine.pos !== engine.goal || bodiesMoving()) || engine.down;
-    moving ? wake() : heat > 0 && wake(41);
+    moving ? wake() : engine.selected===engine.item && heat > 0 && wake(41);
   }
   function pressButton() {
     releaseT = engine.clock;
@@ -307,7 +307,16 @@ function lamp(p,t){
      const r=rnd(912);
      for(let j=0;j<3150;j++)dot(237+r()*527,100+r()*196,.17+r()*.55,j%2?'#ffc99521':'#3a08081b')
     });
+    stamp('scuffs',236,98,528,201,()=>{
+     const r=rnd(931);
+     for(let j=0;j<86;j++){
+      const x=261+r()*473,y=132+r()*148;
+      line(x,y,x+1+r()**4*10,y+(500-x)*.009,'#ffe9b447',.75)
+     }
+    });
     group(shift,0,()=>{
+     path('M312 197Q357 125 472 116Q375 132 327 199Z',grad(318,195,470,114,'#fff0','#fff7db69','#fff0'));
+     path('M546 111Q642 121 709 211L703 209Q652 139 546 111',vert(115,214,'#fff0','#fffbd643','#fff0'));
      path('M262 240Q304 137 476 102Q355 134 310 229Z',vert(122,237,'#ffead638','#ffedd800'));
      path('M528 106Q665 128 724 233L714 234Q669 150 528 106',vert(108,237,'#fff1e000','#fff5d421','#fff0'));
      glow(668,178,54,'#fff9f647',.34)
@@ -358,6 +367,10 @@ function lamp(p,t){
       path('M-57 39C-31 83 30 77 57 43Q10 89 -57 39Z',horiz(-57,57,'#ffefcd00','#fff8eb86','#ffefcd00'));
       path('M44 -39Q78 -12 68 22Q70 2 54 -17Z',vert(-39,22,'#d9eeff04','#e5f4ff4c','#fff4ca0c'));
 fade(.24+dark*.24,()=>path('M-67 -12Q-72 35 -34 55Q-65 31 -62 -15Z',vert(-17,56,'#eaffff1a','#fff9de','#ffe9bc00')));
+     fade(.21+.47*dark,()=>{
+      dot(0,0,76,null,grad(-59,-38,61,59,'#fffcdbb0','#fff0','#ecd2be57'),1.25);
+      oval(-37+shift*.22,38,13,3.4,'#ffffe43e')
+     });
      gloss(0,0,79,.32)
     })
    });
@@ -389,6 +402,9 @@ fade(.24+dark*.24,()=>path('M-67 -12Q-72 35 -34 55Q-65 31 -62 -15Z',vert(-17,56,
        })
      });
      oval(-7,13,4,2,'#ffffe792');oval(7,19,1.5,6.2,'#fff2cf70')
+    dot(0,22,17.6,null,grad(-12,12,11,35,'#fff6add6','#210c0833','#fbd475'),.67);
+    path('M-13 32Q-1 40 12 31',null,'#5e2a1374',1.1);
+    glow(0,5,9,'#2a0d078b',.36);
     oval(0,22,18.2,18.2,null,vert(4,41,'#ffe9a787','#70251636','#31171981','#fbd8989d'),.91);
     path('M-16 26Q-3 37 16 26',null,'#5215084a',.76);
     path('M-16 28Q-3 39 16 28',null,'#ffd39861',.88)

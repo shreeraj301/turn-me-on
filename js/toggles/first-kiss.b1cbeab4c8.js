@@ -236,16 +236,36 @@ export function create(engine) {
                 rad(-39, -80, 268, '#fffef7', '#f4e9de', '#e6d7c8', '#c1a295', '#866960'));
               rect(lo, -r, r, r * 2, grad(lo, -r, lo + r * .2, r, lit ? '#fffee181' : '#fff9f6a3', '#fff7ed00', lit ? '#ca5b0719' : '#71432a17'));
               dot(0, 0, r, rad(0, 0, r, [0, '#fff0'], [.86, '#fff0'], [.96, lit ? '#ffa92f38' : '#71462524'], [1, '#ffebc36d']));
+              const scatter=engine.rnd(sign+501);
+              for(let i=0;i<540;i++){
+                const x=lo+r*scatter(),y=(scatter()*2-1)*r;
+                dot(x,y,.18+scatter()**4*1.05,i%3?'#fff9dd51':'#8d542129')
+              }
               grain(lo, -r, r, r * 2, .195, .72);
               rect(lo, -r, r, r * 2, grad(0, 0, 16 * sign, 0, lit ? '#a9642947' : '#481d043b', '#6a280000'));
               dot(0, 0, r - 1, null, '#fff8df9f', 1.6);
             })
           };
           if (b < .999) light(false); fade(b, () => light(true));
+          // The mating faces shade one another as the air gap narrows.
+          const gap=abs(bodies[1].x-bodies[0].x);
+          fade((1-b)*clamp(1-gap/155),()=>{
+            rect(lo,-r,r,r*2,grad(0,0,sign*82,0,'#4621156c','#72341a00'));
+          });
+          const drift=engine.hoverX*16-angle*21;
+          group(drift,0,()=>{
+            engine.path('M-130 -44 Q-102 -126 -25 -134 Q-98 -109 -115 -51Z',vert(-135,-50,'#ffffef91','#fff0'));
+            engine.path('M61 126 Q130 80 136 11 Q140 97 61 126',vert(12,126,'#fff0','#ffeac990'));
+          });
+          glow(0,-143,42,'#46190873',.37);
           glow(-83 + engine.hoverX * 15, -91 + engine.hoverY * 8, 56, '#fffdf753', .55);
           glow(109 + engine.hoverX * 9, -74 + engine.hoverY * 11, 35, '#fff9f73f', 1.23);
         });
         box(-2.48, -r, 4.96, r * 2, 2, vert(-r, r, '#67371b', '#ffe381', '#b57525', '#fff7b4', '#8e5115', '#eabe63', '#62300e'));
+        for(let j=0;j<16;j++){
+          const y=-139+j*18.4;
+          line(-1.75,y,1.8,y+.54,j%3?'#36150e65':'#ffeeb678',.64)
+        }
         line(-1, -r + 3, -1, r - 3, '#fffaddaf', .97);
         fade(b, () => glow(-sign * 6, 3, 12, '#ffe592a3', 13.4))
       }, angle)

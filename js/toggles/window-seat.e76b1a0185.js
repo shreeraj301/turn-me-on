@@ -51,9 +51,56 @@ export const spec = {
   "sound": true
 };
 
+const calls=new WeakMap();
 export function create(engine) {
   const { unshadow, color, horiz, stamp, rnd, abs, box, clamp, dot, effects, fade, foot, gleam, glow, grad, grain, group, item, line, lit, min, mix, motion, parts, path, ramp, rect, round, s, scalarSpring, scope, shadow, sin, state, track, vert, wake } = engine;
   const B = {};
+  const call=calls.get(item)||{on:false};
+  calls.set(item,call);
+  let pressed=0, answer=-1;
+  const inKey=q=>Math.hypot(q.x-500,q.y-530)<=32;
+  function panel(light){
+    const held=engine.down?.service;
+    const down=motion.matches?+!!held:pressed;
+    const lit=call.on;
+    const blue=lit?'#6ef4ff':'#587382';
+    // Mask the socket into the lower moulding. Only its sprung centre travels.
+    group(500,530,()=>{
+      glow(1,2,38,'#0b1026ae',.76);
+      dot(0,0,24,vert(-24,24,'#211f27','#999292','#ffefd2'));
+      dot(0,0,22,'#111929');
+      dot(0,0,20,blue);
+      if(lit)glow(0,0,46,'#30eaff99');
+      dot(0,0,17.8,'#081022');
+      group(0,down*2.6-1.6,()=>{
+        dot(0,0,16.8,vert(-16,17,'#667886','#2e4558','#1d3043'));
+        path('M-8 4Q-6 3 -6 -1Q-6 -7 0 -7Q6 -7 6 -1Q6 3 8 4Z',null,lit?'#acfbff':'#f9f6ec',1.8);
+        dot(0,-8,1.6,'#f3f5ee');dot(0,7,1.75,'#f3f5ee')
+      },0,1-.08*down);
+    });
+    box(478,58,44,12,6,vert(58,70,'#132033','#dbd2c8'));
+    box(480,59,40,9,5,vert(59,68,'#122338',blue,'#293d58'));
+    if(lit){
+      glow(500,64,65,'#00dcff9c',.55);
+      box(483,61,34,4,2,'#ddffff');
+      glow(500,93,82,'#52eaff59',.24);
+    }
+    if(engine.selected!==item){answer=-1;return}
+    if(answer<0)return;
+    const elapsed=(performance.now()-answer)/1000;
+    if(elapsed<2.7){wake((2.71-elapsed)*1000);return}
+    const u=clamp((elapsed-2.7)/1.54);
+    if(u===1){answer=-1;return}
+    // An aisle-side silhouette crosses the reflected cabin light.
+    fade((motion.matches?.86:sin(u*Math.PI))*(.66+.22*light),()=>{
+      box(300,45,400,510,158);engine.c.clip();
+      const x=motion.matches?532:208+610*u;
+      glow(x,198,112,'#07132bdd',1.25);
+      glow(x+22,453,226,'#081329ef',1.12);
+      glow(x+5,318,94,'#061229cc',1.4)
+    });
+    wake(motion.matches?1570:0);
+  }
   const impact = (key, level, pan, pitch, pulse) => {
     engine.visible && !B.mute && effects.contact(s.model, key, level, pan, pitch, pulse);
   };
@@ -119,10 +166,11 @@ export function create(engine) {
   }
   function animateBody(h) {
     let p = clamp(engine.pos), moving = false;
+    pressed=engine.snap(pressed,engine.down?.service?1:0,36,h,.001);
     const hand = engine.down?.moved;
     B.elapsed += h;
     B.age += h;
-    if (!engine.down) {
+    if (!engine.down || engine.down.service) {
       scalarSpring(h, s.stiffness);
       p = clamp(engine.pos);
     }
@@ -232,14 +280,27 @@ export function create(engine) {
     aimBody(!engine.goal);
   }
   function begin(q) {
+    if(engine.selected===item && inKey(q)){
+      engine.down.service=engine.down.inside=engine.down.tripped=true;
+      return;
+    }
     engine.velocity = 0;
     gripBody(engine.down);
   }
   function pointOver() {}
   function drag(d, q, dx, dy, age) {
+    if(d.service){d.inside=inKey(q);return}
     dragBody(d, dx, dy, age);
   }
   function release(d, cancel, fresh) {
+    if(d.service){
+      if(!cancel && d.inside){
+        call.on=!call.on;
+        answer=call.on?performance.now():-1;
+        pressed=motion.matches?0:1;
+      }
+      return;
+    }
     releaseBody(d, cancel, fresh);
   }
   function blur() {
@@ -247,6 +308,7 @@ export function create(engine) {
     B.mute = true;
   }
   function hide() {
+    answer=-1;pressed=0;
     effects.silence(s.model);
     engine.pos = engine.goal;
     engine.velocity = 0;
@@ -254,7 +316,8 @@ export function create(engine) {
   }
   function scheduleNext() {
     const changing = abs(engine.hoverX - engine.fx) + abs(engine.hoverY - engine.fy) + abs(engine.hot - engine.hover) + abs(+!!engine.down - engine.press) > .001;
-    !B.done || changing || engine.down?.moved && abs(engine.velocity) > .002 ? wake() : engine.selected === item && engine.pos > 0 && wake(45);
+    if(pressed>0 && !engine.down || !B.done || changing || engine.down?.moved && abs(engine.velocity)>.002)wake();
+    else if(engine.selected===item)wake(45);
   }
   return {
     audioPose:()=>[edge()],
@@ -346,6 +409,22 @@ function windowSeat(p,t){
    glow(500,505,126,'#ff83493e',.103);
    scope(()=>{shadow(0,-1,7,'#ff884c');path('M405 487 Q428 505 464 505 H536 Q574 505 595 487',null,'#ffa66b9a',1.2)})
  });
- gleam(432,y-35,136,16,9,.38)
+ stamp('acrylic',342,86,316,428,()=>{
+   box(350,95,300,410,116);engine.c.clip();
+   const r=rnd(940);
+   for(let i=0;i<200;i++){
+     const x=352+r()*296,Y=104+r()*389;
+     line(x,Y,x+1+r()*5,Y-2,'#fffde534',.59)
+   }
+   path('M360 317V206Q361 131 443 109',null,vert(109,317,'#fffdf991','#fffbec00'),2.6);
+ });
+ fade(1-light,()=>{
+  for(let i=0;i<12;i++){
+   const x=406+i*16,Y=393+sin(i*22)*19;
+   fade(.38+.24*sin(t*.92+i*16),()=>glow(x,Y,7,'#ffb15d8c',.61))
+  }
+ });
+ gleam(432,y-35,136,16,9,.38);
+ panel(light)
 }
 }

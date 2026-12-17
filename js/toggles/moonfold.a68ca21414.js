@@ -17,7 +17,7 @@ export const spec = {
   "stiffness": 6.4,
   "damping": 0.82,
   "throwTime": 0.057,
-  "tilt": 2.1,
+  "tilt": 0,
   "assets": {
     "wood": "/images/moonfold/wood.04d53b0dbc.webp?v=r18g"
   },
@@ -179,10 +179,20 @@ function fan(p,t){
  const turn=ramp(p,.395,.605),flipping=sin(PI*turn);
  const u=1-.986*shut,twist=sin(2*p*PI)*.337+engine.hoverX*.036+(thumb?0:lean*.59),night=p>.5;
  // Each rib has its own travel. Integrate positive gaps, so that neighbours never cross.
- const angles=[-u*half];
+ // Each fold takes up its slack in sequence. Preserve the total opening
+ // angle and keep the left guard rigid in the hand, including the turnover.
+ const angles=[-half];
+ let total=0;
  for(let i=0;i<N;i++){
-  const gap=step*u*(1+.79*shut*sin(PI*2*((i+.5)/N-.25*p))+.11*shut*cos((i+.5)*PI*.4));
-  angles.push(angles[i]+gap)
+   const v=(i+.5)/N;
+   const memory=.084*cos(i*1.71)*shut;
+   const slack=.055+.945*ramp(u+.45*v,.04,.90);
+   total+=slack*(1+memory);
+   angles.push(total)
+ }
+ for(let i=1;i<=N;i++){
+   const a=angles[i]/total;
+   angles[i]=-half+2*half*u*a+lean*.29*a*sin(PI*u)
  }
  const foil=parts.wood;
  function wood(sx,sy,w,h,x,y,W,H){engine.c.drawImage(foil,sx*3,sy*3,w*3,h*3,x,y,W,H)}
@@ -255,7 +265,13 @@ function fan(p,t){
  }
   let key='pleat'+night, sheet=cache.get(key);
  if(!sheet){
-  const keep=engine.c;sheet=buffer(850,425,engine.dpr);engine.c=sheet.getContext('2d');engine.c.scale(engine.dpr,engine.dpr);engine.c.translate(425,425);defaults();artwork(night);cache.set(key,sheet);engine.c=keep
+  const keep=engine.c;sheet=buffer(850,425,engine.dpr);engine.c=sheet.getContext('2d');engine.c.scale(engine.dpr,engine.dpr);engine.c.translate(425,425);defaults();artwork(night);
+  const fibre=rnd(815);
+  for(let j=0;j<1050;j++){
+   const x=fibre()*800-400,y=-410+fibre()*280;
+   line(x,y,x+fibre()*4,y+fibre()*6,j%3?'#fff5d046':'#43150034',.64)
+  }
+  cache.set(key,sheet);engine.c=keep
  }
  ground(500,490,75+u*218,.54);
  const swing=thumb?0:tassel,trail=thumb?0:tail;
@@ -307,11 +323,13 @@ function fan(p,t){
     const shine=sin(actual*1.24+engine.hoverX*.6);
     const sheen=sin(actual*5+engine.hoverX*2.9+twist*6);
     const grade=i%2?['#260e0a8f','#34150915']:['#fff6e03f','#fffce209'];
-    scope(()=>{engine.c.clip();rect(-21,-412,42,269,horiz(left,right,...grade));
-    rect(-21,-412,42,269,'rgba(25,10,4,'+(.49*shut)+')');
-    if(sheen>.74)rect(-21,-412,42,269,'rgba(255,225,145,'+(sheen-.74)*.55+')');
-    if(shine>.2)rect(-20,-410,40,265,'rgba(40,12,4,'+shine*.085+')')});
+    // Reuse the pleat path for lighting instead of clipping the canvas twice.
+    fill(horiz(left,right,...grade));
+    if(shut>.001)fill('rgba(25,10,4,'+(.49*shut)+')');
+    if(sheen>.74)fill('rgba(255,225,145,'+(sheen-.74)*.55+')');
+    if(shine>.2)fill('rgba(40,12,4,'+shine*.085+')');
     line(left,-A*cos(j),-h*sin(j),-h*cos(j),i%2?'#5329186b':'#fff0b68a',.91);
+    line(left+1.35,-A*cos(j)+6,-h*sin(j)+.52,-h*cos(j),i%2?'#fff1be52':'#28102763',.87);
     const metalLight=pow(.5+.5*sheen,4);
     line(left,-A*cos(j),right,-B*cos(j),color('99551f','fffcb5',metalLight),2.25);
     if(metalLight>.64&&!thumb)fade((metalLight-.64)*2.32,()=>{
@@ -325,21 +343,26 @@ function fan(p,t){
   }
   // At the turnover the bundle is edge-on. The illustrated faces change behind the guards.
   for(let a of (night?[1,-1]:[-1,1]))group(0,0,()=>{
-   const w=24-8*flipping;
+   const w=a<0?24:24-8*flipping;
    wood(5,1,24,446,-w/2,-411,w,445);
    line(-w*.423,-405,-w*.423,-17,vert(-410,-10,'#fff6a684','#f4ba6676','#ffedb188'),.95);
    line(w*.41,-406,w*.41,-18,'#400d09bd',1.1);
-   fade(flipping,()=>rect(-w*.5,-407,w,433,horiz(-w/2,w/2,'#3f140f','#832b17','#e6b75d','#592814')));
+   fade(a<0?0:flipping,()=>rect(-w*.5,-407,w,433,horiz(-w/2,w/2,'#3f140f','#832b17','#e6b75d','#592814')));
    for(let y=-389;y<=-70;y+=102){
     dot(0,y,3.2,null,'#f4c26bd1',.87);
     star(0,y,2.39,'#ffdf82')
    }
-  },a*half*u);
+   line(-w*.28,-392,-w*.28,-48,vert(-392,-48,'#fff0','#fffdd39c','#fff0'),1.46);
+   for(let j=0;j<9;j++)line(w*.36,-83-31*j,w*.39,-80-31*j,'#f8b66991',.87)
+  },arc(a<0?0:N));
+  glow(2,4,34,'#220803c2',.85);
   wood(70,389,39,40,-19.5,-20,39,40);
   dot(0,0,12.2,null,grad(-8,-12,5,10,'#fff7be','#914617','#ffde89'),1.15);
   dot(0,0,6.5,rad(-3,-3,11,'#ffffdd','#edc36c','#854013','#ffd982'));
   line(-3.55,-.47,3.55,.47,'#773a18',1.38)
- },twist,1+.009*engine.hover-.008*engine.press)
+  dot(0,0,9.2,null,grad(-6,-7,7,7,'#592810','#fff6ac','#673214'),1);
+  dot(-2,-3,1.55,'#fffbd4')
+ })
 }
 
 

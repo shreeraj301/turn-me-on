@@ -47,6 +47,9 @@ export const spec = {
 export function create(engine) {
   const { PI, abs, box, buffer, cache, clamp, cos, defaults, dot, fade, grad, grain, group, line, lit, max, min, mix, motion, path, plinth, poly, ramp, rect, rnd, s, scope, sin, star, state, thumb, vert, wake, write } = engine;
 
+  // Reverse the travelling face and the stationary pair together. Text
+  // remains upright on both sides of the hinge.
+  let reverse=false;
   const leaves = Array.from({
     length: 5
   }, () => ({
@@ -72,7 +75,7 @@ export function create(engine) {
       const free = engine.goal ? ramp(a, .57, .78) : ramp(a, .43, .22);
       const target = mix(a, engine.goal, free);
       const load = 820 * (target - l.q) - (37 - 8 * free) * l.v;
-      const gravity = 23 * sin(PI * l.q), drive = engine.goal ? gravity : -.57 * gravity;
+      const gravity = 23 * sin(PI * l.q), drive = reverse ? -.57*gravity : gravity;
       l.v += (load + drive) * h;
       l.q += l.v * h;
       if (l.q >= 1 || l.q <= 0) {
@@ -153,6 +156,7 @@ export function create(engine) {
   }
   function pressButton() {
     armed=true;
+    if(leaves.every(l=>l.q===engine.goal))reverse=false;
     if(motion.matches)cue(engine.goal?'felt':'card',.69,0,1,7);
     state(!engine.goal);
   }
@@ -164,9 +168,12 @@ export function create(engine) {
   function pointOver(q, e) {}
   function drag(d, q, dx, dy, age) {
     let u = dy / s.distance, next = d.start + u;
-    // Pick up a moving mechanism in place. Either sweep works from a stop.
-    !d.sign && abs(u) > .003 && (d.sign = d.start > .07 && d.start < .93 ? 1 : (d.was ? -1 : 1) * Math.sign(u));
-    next = d.start + u * d.sign;
+    if(!d.sign && abs(u)>.003){
+      d.sign=(d.was?-1:1)*Math.sign(u);
+      // Keep projected faces during a mid-flight pickup.
+      if(d.cards.every(q=>q<.01||q>.99))reverse=d.sign<0;
+    }
+    next=d.start+u*d.sign;
     next = clamp(next);
     {
       const v = clamp((next - d.prev) / age, -5.2, 5.2);
@@ -233,13 +240,17 @@ function flap(p,t){
   }else write((n?'DARK':'LIGHT')[i],0,1,'700 166px Sign, sans-serif',ink);
   const rndPrint=rnd(341+i);
   for(let k=0;k<244;k++)dot(rndPrint()*132-66,rndPrint()*184-92,rndPrint()*.72,k%3?'#65362921':'#fff9c93d');
+  for(let j=0;j<32;j++){
+   const x=rndPrint()*126-63,y=(j%2?1:-1)*(92+rndPrint()*4);
+   line(x,y,x+rndPrint()*5,y-.3,n?'#eedfc151':'#74422c49',.75)
+  }
   line(-64,-94,64,-94,n?'#a5a59e49':'#fffde7',1.2);
   scope(()=>{box(-71,-97,142,194,8);engine.c.clip();grain(-73,-98,146,196,.23,.66)});
   engine.c=prev;cache.set(id,el);return el
  }
  for(let i=0;i<5;i++){
-  const x=200+150*i,angle=thumb?p:leaves[i].q;
-  const co=cos(PI*angle),sn=sin(PI*angle),nightCard=face(i,true),lightCard=face(i,false);
+  const x=200+150*i,q=thumb?p:leaves[i].q,angle=reverse?1-q:q;
+  const co=cos(PI*angle),sn=sin(PI*angle),nightCard=face(i,!reverse),lightCard=face(i,reverse);
   function fixed(board,upper){
    engine.c.drawImage(board,0,upper?0:board.height/2,board.width,board.height/2,-72,upper?-99.5:0,144,99.5)
   }
@@ -268,8 +279,8 @@ function flap(p,t){
     }
     const tip=-co*97*proj(1),w=71*proj(1);
     poly([-71,0,71,0,w,tip,-w,tip],co>0?'rgba(9,5,3,'+sn*.67+')':'rgba(255,230,200,'+sn*.13+')');
-    const thick=1.4+sn*3.3;
-    box(-w+3,tip-thick*.25,w*2-6,thick,1.15,vert(tip-1,tip+thick,...(co>0?['#fff8e5','#baa389','#463a30']:['#89807a','#24262d','#060608'])));
+    const thick=1.05+sn*1.89;
+    box(-w+3,tip-thick*.25,w*2-6,thick,1.15,vert(tip-1,tip+thick,...((co>0)!==reverse?['#fff8e5','#baa389','#463a30']:['#89807a','#24262d','#060608'])));
     fade(sn*.6,()=>rect(-w+2,tip+thick*.74,2*w-4,8,vert(tip+thick*.74,tip+thick+7,'#13111393','#0000')))
    }
    if(abs(co)<.045)box(-72,-2,144,5,1,vert(-2,3,'#e7cf9e','#755f47','#161315'));
@@ -281,6 +292,8 @@ function flap(p,t){
     box(x-3,-10,6,20,1.2,vert(-10,10,'#3a3634','#aaa08d','#272324','#080606','#736557'));
     line(x-2,-6,x+2,-6,'#e1d5c376',1.3);
     box(x-4,-3,8,6,1,vert(-3,3,'#927b59','#fff2ce','#876544','#28212a','#805e40'));
+    line(x-3,4,x+3,4,'#080408da',1.65);
+    line(x-2.6,-2,x+2.6,-2,'#fff8bbce',.64);
     dot(x,0,1.56,'#342619','#ffc25f7a',.7)
    }
   })
