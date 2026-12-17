@@ -14,7 +14,7 @@ const modules={
   "split-flap": "/js/toggles/split-flap.1442d842a0.js",
   "test-pattern": "/js/toggles/test-pattern.59985f6959.js",
   "under-cover": "/js/toggles/under-cover.dd9ecd2458.js",
-  "window-seat": "/js/toggles/window-seat.ceedd86356.js"
+  "window-seat": "/js/toggles/window-seat.7fc85061bc.js"
 };
 const posters={
   "split-flap": [
@@ -38,8 +38,8 @@ const posters={
     "/images/pop-up/pose-1.e25a435064.webp"
   ],
   "window-seat": [
-    "/images/window-seat/pose-0.f11b7ae1b0.webp",
-    "/images/window-seat/pose-1.1553ee9a99.webp"
+    "/images/window-seat/pose-0.dbd76d2f22.webp",
+    "/images/window-seat/pose-1.70ed182dc1.webp"
   ],
   "moonfold": [
     "/images/moonfold/pose-0.9101098125.webp",

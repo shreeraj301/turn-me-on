@@ -19,7 +19,7 @@ export const spec = {
     500,
     300,
     404,
-    588,
+    514,
     165
   ],
   "grip": [
@@ -53,70 +53,9 @@ export const spec = {
   "sound": true
 };
 
-const calls=new WeakMap();
 export function create(engine) {
   const { unshadow, color, horiz, stamp, rnd, abs, box, clamp, dot, effects, fade, foot, gleam, glow, grad, grain, group, item, line, lit, min, mix, motion, parts, path, ramp, rect, round, s, scalarSpring, scope, shadow, sin, state, track, vert, wake } = engine;
   const B = {};
-  const call=calls.get(item)||{on:false};
-  calls.set(item,call);
-  let pressed=0, answer=-1;
-  const inKey=q=>Math.hypot(q.x-500,q.y-544)<=42;
-  function panel(light){
-    const down=motion.matches?+!!engine.down?.service:pressed;
-    const tint=(a,b)=>color(a,b,light);
-    const led=call.on?'#99faff':tint('263959','aebcc1');
-    // Separate injection-moulded socket and spring cap in the cabin liner.
-    group(500,544,()=>{
-      glow(3,8,49,'#08122f85',.82);
-      dot(0,1,32,vert(-31,34,'#182840','#6d7173','#fffce6'));
-      dot(0,0,30,grad(-15,-28,11,27,tint('a0c0e3','ffffff'),tint('435474','ebe6d9'),tint('212840','a9a195')));
-      dot(0,0,25,'#101628');
-      dot(0,0,23,led);
-      dot(0,0,20.5,'#0a182a');
-      if(call.on)glow(0,0,69,'#05cfff85',.79);
-      group(0,down*3.5-2.4,()=>{
-        dot(0,2,19.5,tint('0a1323','686557'));
-        dot(0,0,19,vert(-19,19,tint('6d8aac','ffffff'),tint('384968','eeeae0'),tint('243553','c9c5b9')));
-        const ink=call.on?'#04769c':tint('ebf4ff','304359');
-        path('M-9 5 Q-7 3 -7 -1 A7 7 0 0 1 7 -1 Q7 3 9 5 Z',null,ink,2.1);
-        dot(0,-9,1.6,ink);dot(0,8,2,ink);
-        if(call.on)glow(0,0,24,'#66eaff66');
-        path('M-15 -8Q-6 -21 9 -14',null,'#ffffffe0',1);
-      },0,1-.064*down);
-    });
-    // Prismatic call annunciator above the reveal.
-    group(500,20,()=>{
-      box(-33,-9,66,20,10,vert(-9,11,'#243048','#fffde0'));
-      box(-31,-8,62,17,9,vert(-8,9,'#121b2c',led,'#425a71'));
-      box(-28,-6,56,12,6,led);
-      for(let j=-23;j<24;j+=3)line(j,-5,j,5,'#15273f45',1);
-      box(-24,-5,48,2,1,'#ffffffa6');
-      if(call.on){
-        glow(0,6,96,'#16bdffbd',.2);
-        box(-24,-3,48,6,3,'#e4ffff');
-        glow(0,28,78,'#3cdcff87',.21);
-      }
-    });
-    if(engine.selected!==item || answer<0 || motion.matches)return;
-    const u=clamp((performance.now()-answer-2700)/1540);
-    if(u===1){answer=-1;return}
-    if(!u)return;
-    // Aisle light is blocked on the liner, but the exterior still emits light.
-    const x=100+800*u;
-    function shadowPass(){
-      glow(x,156,118,'#0b1027ea',1.27);
-      glow(x-14,282,101,'#07122bcc',1.55);
-      glow(x-29,417,246,'#080f28f9',.74);
-    }
-    fade(sin(u*Math.PI)*.73,()=>{
-      const mask=new Path2D();
-      mask.rect(0,0,1000,600);mask.roundRect(365,84,270,370,102);
-      engine.c.clip(mask,'evenodd');shadowPass()
-    });
-    fade(sin(u*Math.PI)*(.12+.28*(1-light)),()=>{
-      box(365,84,270,370,102);engine.c.clip();shadowPass()
-    });
-  }
   const impact = (key, level, pan, pitch, pulse) => {
     engine.visible && !B.mute && effects.contact(s.model, key, level, pan, pitch, pulse);
   };
@@ -182,11 +121,10 @@ export function create(engine) {
   }
   function animateBody(h) {
     let p = clamp(engine.pos), moving = false;
-    pressed=engine.snap(pressed,engine.down?.service?1:0,36,h,.001);
     const hand = engine.down?.moved;
     B.elapsed += h;
     B.age += h;
-    if (!engine.down || engine.down.service) {
+    if (!engine.down) {
       scalarSpring(h, s.stiffness);
       p = clamp(engine.pos);
     }
@@ -278,27 +216,14 @@ export function create(engine) {
     aimBody(!engine.goal);
   }
   function begin(q) {
-    if(engine.selected===item && inKey(q)){
-      engine.down.service=engine.down.inside=engine.down.tripped=true;
-      return;
-    }
     engine.velocity = 0;
     gripBody(engine.down);
   }
   function pointOver() {}
   function drag(d, q, dx, dy, age) {
-    if(d.service){d.inside=inKey(q);return}
     dragBody(d, dx, dy, age);
   }
   function release(d, cancel, fresh) {
-    if(d.service){
-      if(!cancel && d.inside){
-        call.on=!call.on;
-        answer=call.on?performance.now():-1;
-        pressed=motion.matches?0:1;
-      }
-      return;
-    }
     releaseBody(d, cancel, fresh);
   }
   function blur() {
@@ -306,7 +231,6 @@ export function create(engine) {
     B.mute = true;
   }
   function hide() {
-    answer=-1;pressed=0;
     effects.silence(s.model);
     engine.pos = engine.goal;
     engine.velocity = 0;
@@ -314,7 +238,7 @@ export function create(engine) {
   }
   function scheduleNext() {
     const changing = abs(engine.hoverX - engine.fx) + abs(engine.hoverY - engine.fy) + abs(engine.hot - engine.hover) + abs(+!!engine.down - engine.press) > .001;
-    if(pressed>0 && !engine.down || !B.done || changing || engine.down?.moved && abs(engine.velocity)>.002)wake();
+    if(!B.done || changing || engine.down?.moved && abs(engine.velocity)>.002)wake();
     else if(engine.selected===item)wake();
   }
   return {
@@ -389,7 +313,7 @@ function flight(t,light,hx,hy){
 }
 function windowSeat(p,t){
  const y=edge(),light=exposure(y),sunY=282;
- if(item.grip)item.grip.style.top=((.91*(y-23)-3-s.bounds[1])/s.bounds[3]+.5)*100+'%';
+ if(item.grip)item.grip.style.top=((y-23-s.bounds[1])/s.bounds[3]+.5)*100+'%';
  const sun=ramp(sunY+engine.hoverY*3-y,-11,11),hx=engine.hoverX*5,hy=engine.hoverY*3;
  // Soft falloff into the existing wall colour keeps the surrounding layout clear.
  stamp('dayliner',20,0,960,600,()=>{
@@ -398,7 +322,7 @@ function windowSeat(p,t){
    rect(20,0,960,600,vert(0,600,'#fff0',[.12,'#fff'],[.88,'#fff'],'#fff0'));
  },0,0,light);
  fade(1-light,()=>glow(480,298,450,'#56769cbc',.66));
- group(45,-3,()=>{
+ group(0,0,()=>{
  foot(298,43,404,514,166,.9);
  fade(light,()=>glow(500,417,372,'#ffb35363',.47));
  scope(()=>{
@@ -442,7 +366,6 @@ function windowSeat(p,t){
    }
  });
  gleam(432,y-35,136,16,9,.38);
- },0,.91);
- panel(light)
+ },0,1);
 }
 }
