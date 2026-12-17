@@ -6,7 +6,7 @@ const modules={
   "aperture": "/js/toggles/aperture.28a434f643.js",
   "first-kiss": "/js/toggles/first-kiss.4f5814ce23.js",
   "living-tide": "/js/toggles/living-tide.20f6506f44.js",
-  "moonfold": "/js/toggles/moonfold.0453a97b58.js",
+  "moonfold": "/js/toggles/moonfold.f8b9dc64d4.js",
   "needle-drop": "/js/toggles/needle-drop.9010949f2b.js",
   "paper-valley": "/js/toggles/paper-valley.d19e413995.js",
   "pop-up": "/js/toggles/pop-up.b7443ab09a.js",
@@ -42,8 +42,8 @@ const posters={
     "/images/window-seat/pose-1.70ed182dc1.webp"
   ],
   "moonfold": [
-    "/images/moonfold/pose-0.9101098125.webp",
-    "/images/moonfold/pose-1.85730d2787.webp"
+    "/images/moonfold/pose-0.26bfbc631b.webp",
+    "/images/moonfold/pose-1.82dd9b5f9a.webp"
   ],
   "first-kiss": [
     "/images/first-kiss/pose-0.9bdece8275.webp",

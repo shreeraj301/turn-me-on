@@ -19,8 +19,8 @@ export const spec = {
   "throwTime": 0.057,
   "tilt": 0,
   "assets": {
-    "seasons": "/images/moonfold/seasons.a4afe2a181.webp?v=r18h",
-    "wood": "/images/moonfold/wood.04d53b0dbc.webp?v=r18h"
+    "seasons": "/images/moonfold/seasons.d03ab0f41e.webp?v=r18g",
+    "wood": "/images/moonfold/wood.04d53b0dbc.webp?v=r18g"
   },
   "scale": 1.055,
   "cursor": "ew-resize",
@@ -288,15 +288,48 @@ function fan(p,t){
   }
   grain(-427,-412,854,398,.23,.61)
  }
-  let key='pleat'+night+pair, sheet=cache.get(key);
- if(!sheet && !pair){
-  const keep=engine.c;sheet=buffer(850,425,engine.dpr);engine.c=sheet.getContext('2d');engine.c.scale(engine.dpr,engine.dpr);engine.c.translate(425,425);defaults();artwork(night);
-  const fibre=rnd(815);
-  for(let j=0;j<1050;j++){
-   const x=fibre()*800-400,y=-410+fibre()*280;
-   line(x,y,x+fibre()*4,y+fibre()*6,j%3?'#fff5d046':'#43150034',.64)
+ // Each atlas cell is an already composed 850 by 425 leaf with bleed.
+ // Reuse the original sheet coordinates and a single uniform print scale.
+ // Hold at most one set of cut pleats per side. Resize clears the engine cache.
+ const key='leaf-'+night;
+ let leaf=cache.get(key);
+ if(!leaf || leaf.pair!==pair){
+  const atlas=parts.seasons;
+  const resolution=pair ? atlas.width/(2*850) : engine.dpr;
+  const sheet=buffer(850,425,resolution),keep=engine.c;
+  try{
+   engine.c=sheet.getContext('2d');
+   engine.c.scale(resolution,resolution);
+   engine.c.translate(425,425);
+   defaults();
+   if(pair){
+    const w=atlas.width/2,h=atlas.height/4;
+    engine.c.drawImage(atlas,night?w:0,(pair-1)*h,w,h,-425,-425,850,425);
+   }else{
+    artwork(night)
+   }
+   const fibre=rnd(815);
+   for(let j=0;j<1050;j++){
+    const x=fibre()*800-400,y=-410+fibre()*280;
+    line(x,y,x+fibre()*4,y+fibre()*6,j%3?'#fff5d046':'#43150034',.64)
+   }
+  }finally{engine.c=keep}
+
+  // Rotate a rigid cut from the open leaf into each rib's local frame.
+  // The inverse rotation at full spread puts all the ink back in register.
+  const strips=[];
+  for(let i=0;i<N;i++){
+   const mid=-half+(i+.5)*step;
+   const strip=buffer(32,271,resolution);
+   const layer=strip.getContext('2d');
+   layer.scale(strip.width/32,strip.height/271);
+   layer.translate(16,413);
+   layer.rotate(-mid);
+   layer.drawImage(sheet,-425,-425,850,425);
+   strips.push(strip)
   }
-  cache.set(key,sheet);engine.c=keep
+  leaf={pair,strips};
+  cache.set(key,leaf)
  }
  ground(500,490,75+u*218,.54);
  const swing=thumb?0:tassel+air+engine.hoverX*.021,trail=thumb?0:tail+air*1.6;
@@ -328,38 +361,14 @@ function fan(p,t){
    if(i%4===0)line(-w*.72,-146,w*.72,-146,'#ebc074',2)
   },arc(i));
   for(let i=0;i<N;i++){
-   let mid=-half+(i+.5)*step,actual=(arc(i)+arc(i+1))/2,j=(arc(i+1)-arc(i))/2,A=rr(i),B=rr(i+1);
+   const actual=(arc(i)+arc(i+1))/2,j=(arc(i+1)-arc(i))/2,A=rr(i),B=rr(i+1);
    group(0,0,()=>{
     const left=-sin(j)*A,right=sin(j)*B;
     poly([left-.43,-cos(j)*A,right+.43,-cos(j)*B,h*sin(j)+.4,-h*cos(j),-h*sin(j)-.4,-h*cos(j)],'#482b28');
     scope(()=>{
      engine.c.clip();
-     // Cut the artwork into narrow texture strips once. A fold maps to its own strip.
-     const id='facet'+night+'-'+i;
-     let strip=cache.get(id);
-     if(!strip || strip.print!==pair){
-      strip=buffer(32,271,engine.dpr);
-      const layer=strip.getContext('2d');layer.scale(strip.width/32,strip.height/271);
-      if(pair){
-       // Map the flat print into annular strips. Narrow the sample toward the outer edge.
-       const row=[0,313,626,939,1254], top=row[pair-1]+3, height=row[pair]-top-3;
-       const centre=(night?627:0)+4+619*(i+.5)/N;
-       // A short band only changes width by a fraction of a texel.
-       // Align bands to device pixels to avoid a hairline at each join.
-       const dy=271/strip.height;
-       layer.setTransform(1,0,0,1,0,0);
-       const band=Math.max(1,Math.round(4/dy));
-       for(let k=0;k<strip.height;k+=band){
-         const radius=413-(k+band*.5)*dy, width=32*619/(N*radius*step);
-         const y=top+height*clamp((k*dy-8)/248,0,.965);
-         layer.drawImage(parts.seasons,centre-width/2,y,width,height*band*dy/248,0,k,strip.width,band);
-       }
-      }else{
-       layer.translate(16,413);layer.rotate(-mid);layer.drawImage(sheet,-425,-425,850,425);
-      }
-      strip.print=pair;cache.set(id,strip)
-     }
-     engine.c.scale(sin(j)/sin(step/2),cos(j)/cos(step/2));engine.c.drawImage(strip,-16,-413,32,271)
+     engine.c.scale(sin(j)/sin(step/2),cos(j)/cos(step/2));
+     engine.c.drawImage(leaf.strips[i],-16,-413,32,271)
     });
     const shine=sin(actual*1.24+engine.hoverX*.6);
     const sheen=sin(air*7+actual*5+engine.hoverX*2.9+twist*6);
