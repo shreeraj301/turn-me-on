@@ -102,13 +102,6 @@ h1[data-face=Moon]{font-family:Moon,Serif;letter-spacing:-.05em}
 #solo.clean #scene{cursor:zoom-out}
 #solo.phone .arrow:not(:focus-visible){clip-path:inset(50%);pointer-events:none}
 #solo.phone{--fs:24px}
-@media(orientation:portrait){
- #solo.phone .base{transform:none;top:auto;bottom:calc(var(--bottom) - 22px)}
- #solo.phone .base{z-index:2}
- #solo.phone #pace{margin-left:auto}
- #solo.phone .soundControls:not([hidden])+#pace{margin-left:0}
- #solo.phone #name{position:fixed;left:var(--pad);right:var(--pad);top:calc(var(--top) + 30px);font-size:var(--big);line-height:1.02;text-wrap:balance}
-}
 .phone #all{padding:0 9px;font-size:16px;letter-spacing:-.035em}
 .phone #full{margin-left:0}
 .phone #full svg{stroke-width:1.8}
@@ -579,7 +572,7 @@ document.getElementById('typefaces').remove();
   </div>
 </template>
 <div id="announce" class="sr" role="status"></div>
-<script src="js/app-1.b7b20caa34.js"></script>
+<script src="js/app-1.14f46eae40.js"></script>
 <!-- Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

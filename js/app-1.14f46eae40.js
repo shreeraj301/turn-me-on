@@ -2776,7 +2776,7 @@ function setInk(dark){
 const pathFor=it=>it?'#/toggle/'+it.s.slug:'#/all';
 const clampTo=(v,a,b)=>Math.max(a,Math.min(b,v));
 const held=()=>[...active].some(it=>it.engine?.dragging());
-let phone=false,W=0,H=0,columns=4,row=0,edge=0,reserve=0,cy=0,scrollY0=0,headroom=0;
+let phone=false,W=0,H=0,columns=4,row=0,edge=0,reserve=0,cy=0,scrollY0=0;
 let lastHero=null,anchor=null,swipe=null,frameHandle=0,transition=null;
 const taps=new Map();
 
@@ -2842,7 +2842,7 @@ function register(entry,index){
           span=Math.min((W-24)*1000/w,H*.93*1000/(h+27),phone?Infinity:W*1.12);
         }else if(phone){
           span=Math.min((W-Math.max(20,W*.066))*s.phone*1000/w,
-            Math.max(60,headroom?1.84*headroom:2*Math.min(cy-reserve,H-cy-reserve))*1000/(h+(s.model==='lamp'?42:24)));
+            Math.max(60,2*Math.min(cy-reserve,H-cy-reserve))*1000/(h+(s.model==='lamp'?42:24)));
           if(W>H&&s.model==='lamp')span=Math.min(span,H*1.18);
         }else{
           // The locked board was captured on a 1440 x 900 stage.
@@ -2898,9 +2898,6 @@ function metrics(){
   const bottom=Math.max(b+23,land?Math.min(34,H*.105):clampTo(H*.063,38,56));
   const title=land?clampTo(H*.073,20,28):clampTo(W*.074,24,32);
   solo.classList.toggle('phone',phone);
-  // Upright compact layout: the title sits under the header, the object centres in the space below it.
-  headroom=0;
-  if(phone&&!land){const big=clampTo(W*.11,38,72),tb=top+30+big*1.15,fb=H-bottom-30;solo.style.setProperty('--big',big+'px');cy=(tb+fb)/2;headroom=(fb-tb)/2}
   for(const [k,v] of Object.entries({pad,top,bottom,title,brand:Math.min(clampTo(W*.34,124,150),Math.max(70,W-2*pad-148))})){
     if(phone)solo.style.setProperty('--'+k,v+'px');else solo.style.removeProperty('--'+k);
   }

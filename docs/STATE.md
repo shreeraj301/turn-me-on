@@ -30,7 +30,7 @@ A second batch joined the collection: Needle Drop, Window Seat, Test Pattern, Un
 
 ## Compact layout (phones and upright tablets)
 
-Decided 17 Dec 2026, replacing Mobile C. Applies to touch devices that are phones, or tablets held upright (width up to 1100 px). Single view: the title sits large under the header in the switch's own face, the object centres in the space below, sound and speed stay bottom right. All toggles: full-width bands with no names, one column on phones and two on upright tablets, each band sized to its object. Desktop and landscape layouts are unchanged.
+Decided 17 Dec 2026, replacing Mobile C. Applies to touch devices that are phones, or tablets held upright (width up to 1100 px). Single view: the title sits bottom left in the switch's own face, like desktop (moved back from the top on 17 Dec at Shreeraj's request), the object centres in the frame, sound and speed stay bottom right. All toggles: full-width bands with no names, one column on phones and two on upright tablets, each band sized to its object. Desktop and landscape layouts are unchanged.
 
 ## File structure
 
