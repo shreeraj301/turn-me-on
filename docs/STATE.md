@@ -1,5 +1,9 @@
 # State
 
+## 17 December 2026 · R6 released
+
+Edition r18f builds on f34688b. Shreeraj approved the R6 sound pass for Paper Valley, First Kiss, Split Flap, Moonfold, Pull Cord, Window Seat, Test Pattern and Pop Up. The other four mixes, artwork, physics, haptics, keyboard focus and mobile ropes are preserved. Keep prior immutable assets for open tabs. Chromium checks covered all routes, offline return and mute. Physical speaker and Bluetooth synchronization remain unverified.
+
 ## 17 December 2026: r18d merged
 
 Build B from the r18d review round, merged onto main by Claude. One module per switch in `js/toggles/`, stylesheet in `css/app.css`, per-switch image folders, renamed WOFF2 fonts. Window Seat has a drawn shade with city lights at night. First Kiss hangs from small ceiling mounts, so its cords no longer cross the header on phones. Jam screen rebuilt. On a simulated slow connection Paper Valley became usable at 5.1 s instead of 9.3 s (Chromium emulation only). Kept from main: README and agent rules, the switch name at the bottom left on phones and tablets, sound through the iPhone silent switch. First Kiss then took build A's physics and drawing (two pendulums with their own grips, a magnet that grows as the gap closes, a locked four-bar pair and a breakaway pull), ported into a module, keeping B's ceiling eyes on phones. The rest of build A and the single-file preview were not merged; the review and evidence files stay outside the repo. Still open: real iOS and Android, listening to the new sounds, screen readers. The edition (`r18d`) must change together in HTML, CSS, module queries and the worker whenever a cached CSS or module file changes.

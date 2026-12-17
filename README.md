@@ -59,3 +59,4 @@ Changes ship like this:
 - Speaker icons: [Phosphor Icons](https://phosphoricons.com), MIT.
 
 Designed and built by [Shreeraj Narwade](https://shreerajnarwade.com). Thanks for turning it on.
+- Round six. Additional Freesound recordings, CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/ . Trimmed, filtered, layered, retuned and mixed with the credited recordings above. Evening meadow ambience by ali.g https://freesound.org/people/ali.g/sounds/855326/ | Pull Chain Light Switch on/off (variations) by ericnorcross81 https://freesound.org/people/ericnorcross81/sounds/573222/ | TV, CRT, turning on off, static, click (2012).wav by TRP https://freesound.org/people/TRP/sounds/616850/ | Plastic Blinds by VithorMoraes https://freesound.org/people/VithorMoraes/sounds/391356/ | Crunch by qubodup https://freesound.org/people/qubodup/sounds/816237/

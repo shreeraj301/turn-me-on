@@ -1,4 +1,4 @@
-@font-face{font-family:Sans;font-weight:400;src:url(/fonts/Sans-400.e00ddcba3d.woff2?v=r18e) format('woff2');}
+@font-face{font-family:Sans;font-weight:400;src:url(/fonts/Sans-400.e00ddcba3d.woff2?v=r18f) format('woff2');}
 html[data-starting] :is(#solo,#collection,#announce){visibility:hidden!important}
 #opening{position:fixed;inset:0;z-index:12;display:grid;place-items:center;pointer-events:none;background:#f4f1e9;color:rgb(16 15 14 / .6)}
 #opening .imprint{position:relative;width:clamp(56px,7vw,96px)}
@@ -109,19 +109,19 @@ h1[data-face=Moon]{font-family:Moon,Serif;letter-spacing:-.05em}
 #solo .tile[data-slug="pull-cord"] .switch:active{cursor:grabbing}
 .newSwitch .switch:focus-visible{outline:2px solid #d52618}
 .newSwitch[data-dark] .switch:focus-visible{outline-color:#ff7058}
-@font-face{font-family:Groove;src:url(/fonts/Groove-400.442575ad04.woff2?v=r18e) format('woff2');font-display:swap}
+@font-face{font-family:Groove;src:url(/fonts/Groove-400.442575ad04.woff2?v=r18f) format('woff2');font-display:swap}
 h1[data-face=Groove]{font-family:Groove,Sans;font-size:calc(0.93 * var(--title));letter-spacing:-.06em;}
-@font-face{font-family:Jet;src:url(/fonts/Jet-400.76faf780a1.woff2?v=r18e) format('woff2');font-display:swap}
+@font-face{font-family:Jet;src:url(/fonts/Jet-400.76faf780a1.woff2?v=r18f) format('woff2');font-display:swap}
 h1[data-face=Jet]{font-family:Jet,Sans;font-size:calc(1.04 * var(--title));letter-spacing:-.05em;}
-@font-face{font-family:Broadcast;src:url(/fonts/Broadcast-400.f1cd13957e.woff2?v=r18e) format('woff2');font-display:swap}
+@font-face{font-family:Broadcast;src:url(/fonts/Broadcast-400.f1cd13957e.woff2?v=r18f) format('woff2');font-display:swap}
 h1[data-face=Broadcast]{font-family:Broadcast,Sans;font-size:calc(1.04 * var(--title));letter-spacing:.005em;text-transform:uppercase;}
-@font-face{font-family:Trail;src:url(/fonts/Trail-400.b5ed4788dc.woff2?v=r18e) format('woff2');font-display:swap}
+@font-face{font-family:Trail;src:url(/fonts/Trail-400.b5ed4788dc.woff2?v=r18f) format('woff2');font-display:swap}
 h1[data-face=Trail]{font-family:Trail,Sans;font-size:calc(1.02 * var(--title));letter-spacing:-.04em;}
-@font-face{font-family:Pop;src:url(/fonts/Pop-400.435ed4e878.woff2?v=r18e) format('woff2');font-display:swap}
+@font-face{font-family:Pop;src:url(/fonts/Pop-400.435ed4e878.woff2?v=r18f) format('woff2');font-display:swap}
 h1[data-face=Pop]{font-family:Pop,Sans;font-size:calc(1.04 * var(--title));letter-spacing:-.055em;}
-@font-face{font-family:Silk;src:url(/fonts/Silk-400.8c85f519ae.woff2?v=r18e) format('woff2');font-display:swap}
+@font-face{font-family:Silk;src:url(/fonts/Silk-400.8c85f519ae.woff2?v=r18f) format('woff2');font-display:swap}
 h1[data-face=Silk]{font-family:Silk,Sans;font-size:calc(1 * var(--title));letter-spacing:-.051em;}
-:root{--surface:url("/images/states/deab6e770a71.7dc80ea286.webp?v=r18e")}
+:root{--surface:url("/images/states/deab6e770a71.7dc80ea286.webp?v=r18f")}
 :root{--paper:#f4f1e9;--type:#201f1d;--ink:#100f0e;--signal-red:#ef190e;--coral:#ff6955}
 .paper{background:var(--paper) var(--surface) center/100% 100% no-repeat;color:var(--type)}
 .surround{
@@ -215,16 +215,16 @@ html[data-failed] :is(#solo,#collection,#announce,#offline){display:none!importa
 @media(forced-colors:active){
  :is(#solo,#collection) :focus-visible,#collection .open:focus-visible::after{outline-color:Highlight}
 }
-@font-face{font-family:Sans;font-weight:700;src:url(/fonts/Sans-700.06342ef0fa.woff2?v=r18e) format('woff2');}
-@font-face{font-family:Serif;font-weight:400;src:url(/fonts/Serif-400.6b010c97ab.woff2?v=r18e) format('woff2');}
-@font-face{font-family:Mono;font-weight:400;src:url(/fonts/Mono-400.c98006161e.woff2?v=r18e) format('woff2');}
-@font-face{font-family:Sign;font-weight:700;src:url(/fonts/Sign-700.5a9823229b.woff2?v=r18e) format('woff2');}
-@font-face{font-family:Valley;font-weight:400;font-style:normal;src:url(/fonts/Serif-400.6b010c97ab.woff2?v=r18e) format('woff2');font-display:swap}
-@font-face{font-family:Cord;font-weight:400;font-style:normal;src:url(/fonts/Cord-400.15f8c7a324.woff2?v=r18e) format('woff2');font-display:swap}
-@font-face{font-family:Flap;font-weight:400;font-style:normal;src:url(/fonts/Flap-400.e1c16d98ff.woff2?v=r18e) format('woff2');font-display:swap}
-@font-face{font-family:Tide;font-weight:400;font-style:normal;src:url(/fonts/Tide-400.98000a9c5f.woff2?v=r18e) format('woff2');font-display:swap}
-@font-face{font-family:Moon;font-weight:400;font-style:normal;src:url(/fonts/Moon-400.5dcb0a9268.woff2?v=r18e) format('woff2');font-display:swap}
-@font-face{font-family:Number;font-weight:400;font-style:normal;src:url(/fonts/Mono-400.c98006161e.woff2?v=r18e) format('woff2');font-display:swap}
+@font-face{font-family:Sans;font-weight:700;src:url(/fonts/Sans-700.06342ef0fa.woff2?v=r18f) format('woff2');}
+@font-face{font-family:Serif;font-weight:400;src:url(/fonts/Serif-400.6b010c97ab.woff2?v=r18f) format('woff2');}
+@font-face{font-family:Mono;font-weight:400;src:url(/fonts/Mono-400.c98006161e.woff2?v=r18f) format('woff2');}
+@font-face{font-family:Sign;font-weight:700;src:url(/fonts/Sign-700.5a9823229b.woff2?v=r18f) format('woff2');}
+@font-face{font-family:Valley;font-weight:400;font-style:normal;src:url(/fonts/Serif-400.6b010c97ab.woff2?v=r18f) format('woff2');font-display:swap}
+@font-face{font-family:Cord;font-weight:400;font-style:normal;src:url(/fonts/Cord-400.15f8c7a324.woff2?v=r18f) format('woff2');font-display:swap}
+@font-face{font-family:Flap;font-weight:400;font-style:normal;src:url(/fonts/Flap-400.e1c16d98ff.woff2?v=r18f) format('woff2');font-display:swap}
+@font-face{font-family:Tide;font-weight:400;font-style:normal;src:url(/fonts/Tide-400.98000a9c5f.woff2?v=r18f) format('woff2');font-display:swap}
+@font-face{font-family:Moon;font-weight:400;font-style:normal;src:url(/fonts/Moon-400.5dcb0a9268.woff2?v=r18f) format('woff2');font-display:swap}
+@font-face{font-family:Number;font-weight:400;font-style:normal;src:url(/fonts/Mono-400.c98006161e.woff2?v=r18f) format('woff2');font-display:swap}
 .unavailable,.returnGrid{position:absolute;left:50%;top:50%;z-index:8;transform:translate(-50%,-50%);padding:12px;min-height:44px;line-height:1.4;max-width:28em;background:#f4f1e9;color:#201f1d;border-radius:20px}
 .returnGrid{top:70%}
 #scene [data-slug="under-cover"] .grip{touch-action:none}
