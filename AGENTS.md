@@ -61,3 +61,14 @@ Say what you tested and how (emulator, real device, measured frame timing). Mark
 Use the catalogue in `js/app.<hash>.js` and one module per slug in `js/toggles/`. A module exports a spec and a create(engine) factory. The factory owns the mechanism. It receives live canvas getters, state, clock, feedback and the scheduler. Register the name, module path and both preview paths. Preserve slug, initial pose, inversion and label. The default remains Paper Valley.
 
 New script, font and image names use the first ten hexadecimal characters of SHA-256. Audio banks retain their existing names and bytes from main. Use a new content hash when replacing a recording. Change dependencies first, update the module and poster maps, then the engine, HTML and worker references. Keep the edition in HTML, CSS, module queries and the worker synchronized. Test an old tab, a new tab and an offline reload. Use local HTTP at the root. The shipped tree runs without compilation.
+
+## Locked: recorded clicks
+
+Shreeraj locked the recorded clicks on 18 Dec 2026. No agent may change them in any way without asking him first and getting an explicit yes in chat. That covers:
+
+- the sound file `audio/clicks.*.json` and every take in it;
+- `CLICKS`, `LAYERS` and `click()` in the app script, and the page-control click listener;
+- which moments the clicks play on, their levels, timing and pitch, and the sound switch's own click;
+- their credit lines in `README.md` and `index.html`.
+
+You may build new sounds around them, but a new sound must not mask, replace, duck or retime a locked click. If your work seems to need a change here, stop, say what and why in your report, and wait. Claude may rename the file by hash and update the reference when it merges; nothing else.

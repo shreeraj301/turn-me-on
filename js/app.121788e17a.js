@@ -127,6 +127,8 @@ const $=q=>document.querySelector(q), motion=matchMedia('(prefers-reduced-motion
 // Small Switch On/Off 01–02, Chains Creepy 01–02, Underwater, Water Lapping, Water Bubbles.
 
 const samples={};
+// LOCKED by Shreeraj (18 Dec 2026). Do not change, remove, re-level, retime or replace CLICKS, LAYERS, click(), the page-control click
+// listener or audio/clicks.*.json without Shreeraj's explicit approval in chat. See "Locked: recorded clicks" in AGENTS.md.
 const CLICKS={soft:6,light:4,knob:8,key:7,push:5,release:5,latch:7,flip:5,pop:5,rivet:5,thump:6};
 const LAYERS={'lens:index':['knob',.22],'television:inKey':['push',.5],'television:outKey':['release',.45],'toast:catcher':['latch',.5],'flap:card':['flip',.16],'zipper:stop':['pop',.35],'fan:binding':['rivet',.4],'windowSeat:rail':['thump',.45]};
 const effects=(()=>{
