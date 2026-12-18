@@ -20,12 +20,12 @@ export const spec = {
   "throwTime": 0.071,
   "tilt": 1.6,
   "assets": {
-    "valley": "/images/paper-valley/valley.a8f551224d.webp?v=r18h",
-    "valleyN": "/images/paper-valley/valleyN.c2f101d145.webp?v=r18h",
-    "rim": "/images/paper-valley/rim.831a63f933.webp?v=r18h",
-    "rimN": "/images/paper-valley/rimN.861856eff7.webp?v=r18h",
-    "disc": "/images/paper-valley/disc.8f9ad2a921.webp?v=r18h",
-    "discN": "/images/paper-valley/discN.3dbd77ecac.webp?v=r18h"
+    "valley": "/images/paper-valley/valley.a8f551224d.webp?v=r18i",
+    "valleyN": "/images/paper-valley/valleyN.c2f101d145.webp?v=r18i",
+    "rim": "/images/paper-valley/rim.831a63f933.webp?v=r18i",
+    "rimN": "/images/paper-valley/rimN.861856eff7.webp?v=r18i",
+    "disc": "/images/paper-valley/disc.8f9ad2a921.webp?v=r18i",
+    "discN": "/images/paper-valley/discN.3dbd77ecac.webp?v=r18i"
   },
   "scale": 1.01,
   "cursor": "ew-resize",

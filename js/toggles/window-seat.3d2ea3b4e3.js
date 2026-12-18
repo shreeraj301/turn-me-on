@@ -29,13 +29,13 @@ export const spec = {
     115
   ],
   "assets": {
-    "casing": "/images/window-seat/casing.e210ed255a.webp?v=r18h",
-    "casingN": "/images/window-seat/casingN.1281e3c74f.webp?v=r18h",
-    "shadeJet": "/images/window-seat/shadeJet.c9a6ec30d9.webp?v=r18h",
-    "shadeJetN": "/images/window-seat/shadeJetN.89b081c3fe.webp?v=r18h",
-    "wing": "/images/window-seat/wing.28c1a00bbe.webp?v=r18h",
-    "city": "/images/window-seat/city.83892791ae.webp?v=r18h",
-    "landscape": "/images/window-seat/landscape.ea86cfd12e.webp?v=r18h"
+    "casing": "/images/window-seat/casing.e210ed255a.webp?v=r18i",
+    "casingN": "/images/window-seat/casingN.1281e3c74f.webp?v=r18i",
+    "shadeJet": "/images/window-seat/shadeJet.c9a6ec30d9.webp?v=r18i",
+    "shadeJetN": "/images/window-seat/shadeJetN.89b081c3fe.webp?v=r18i",
+    "wing": "/images/window-seat/wing.28c1a00bbe.webp?v=r18i",
+    "city": "/images/window-seat/city.83892791ae.webp?v=r18i",
+    "landscape": "/images/window-seat/landscape.ea86cfd12e.webp?v=r18i"
   },
   "span": 1190,
   "phone": 0.81,

@@ -25,8 +25,8 @@ export const spec = {
   "throwTime": 0.084,
   "tilt": 1.25,
   "assets": {
-    "crystal": "/images/living-tide/crystal.26510a664b.webp?v=r18h",
-    "crystalN": "/images/living-tide/crystalN.1a71a74c5f.webp?v=r18h"
+    "crystal": "/images/living-tide/crystal.26510a664b.webp?v=r18i",
+    "crystalN": "/images/living-tide/crystalN.1a71a74c5f.webp?v=r18i"
   },
   "scale": 1.29,
   "cursor": "ns-resize",

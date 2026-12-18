@@ -3,18 +3,18 @@ let texture;
 // All positions are measured in the same 1000 × 600 space in both views.
 // Order is editorial. Stable slugs carry state and build the links.
 const modules={
-  "aperture": "/js/toggles/aperture.28a434f643.js",
-  "first-kiss": "/js/toggles/first-kiss.4f5814ce23.js",
-  "living-tide": "/js/toggles/living-tide.20f6506f44.js",
+  "aperture": "/js/toggles/aperture.16a44cfa73.js",
+  "first-kiss": "/js/toggles/first-kiss.3cd95aafc4.js",
+  "living-tide": "/js/toggles/living-tide.ed6e0fa2ab.js",
   "moonfold": "/js/toggles/moonfold.f8b9dc64d4.js",
-  "needle-drop": "/js/toggles/needle-drop.9010949f2b.js",
-  "paper-valley": "/js/toggles/paper-valley.d19e413995.js",
-  "pop-up": "/js/toggles/pop-up.b7443ab09a.js",
-  "pull-cord": "/js/toggles/pull-cord.3706f81559.js",
-  "split-flap": "/js/toggles/split-flap.1442d842a0.js",
-  "test-pattern": "/js/toggles/test-pattern.59985f6959.js",
-  "under-cover": "/js/toggles/under-cover.dd9ecd2458.js",
-  "window-seat": "/js/toggles/window-seat.7fc85061bc.js"
+  "needle-drop": "/js/toggles/needle-drop.009a22e11e.js",
+  "paper-valley": "/js/toggles/paper-valley.72e83a94bb.js",
+  "pop-up": "/js/toggles/pop-up.5ba29faa20.js",
+  "pull-cord": "/js/toggles/pull-cord.28ceff5359.js",
+  "split-flap": "/js/toggles/split-flap.54821cae08.js",
+  "test-pattern": "/js/toggles/test-pattern.922dbdc633.js",
+  "under-cover": "/js/toggles/under-cover.2c362bd986.js",
+  "window-seat": "/js/toggles/window-seat.3d2ea3b4e3.js"
 };
 const posters={
   "split-flap": [
@@ -127,6 +127,8 @@ const $=q=>document.querySelector(q), motion=matchMedia('(prefers-reduced-motion
 // Small Switch On/Off 01–02, Chains Creepy 01–02, Underwater, Water Lapping, Water Bubbles.
 
 const samples={};
+const CLICKS={soft:6,light:4,knob:8,key:7,push:5,release:5,latch:7,flip:5,pop:5,rivet:5,thump:6};
+const LAYERS={'lens:index':['knob',.22],'television:inKey':['push',.5],'television:outKey':['release',.45],'toast:catcher':['latch',.5],'flap:card':['flip',.16],'zipper:stop':['pop',.35],'fan:binding':['rivet',.4],'windowSeat:rail':['thump',.45]};
 const effects=(()=>{
  const key='turn-me-on:feel:1',prefs={audio:false,touch:false,volume:.72};
  try{
@@ -203,7 +205,7 @@ const effects=(()=>{
  const loading=new Map();
  function prepare(model){
    if(!prefs.audio||!Context)return;
-   const urls=[banks[model]];
+   const urls=[banks[model],'audio/clicks.fd0db711f8.json'];
    if(model==='jelly')urls.push('audio/samples.477f3d631e.json');
    for(const url of urls){
      if(!url||loading.has(url))continue;
@@ -693,7 +695,7 @@ const effects=(()=>{
     prefs.audio=prefs.touch=!prefs.audio;
     try{if(navigator.audioSession)navigator.audioSession.type=prefs.audio?'playback':'auto'}catch{}
     if(!prefs.audio)for(const it of active)it.engine?.quiet?.();
-    if(prefs.audio){unlock();pulse(11,true)}else{silence();vibrate(0)}
+    if(prefs.audio){unlock();pulse(11,true);click('light',.4)}else{silence();vibrate(0)}
     sync();save()
   };
  // Restore a saved preference inside a trusted gesture.
@@ -880,6 +882,8 @@ const effects=(()=>{
  function contact(owner,key,strength=1,pan=0,pitch=1,vibrate=0){
    if(vibrate)pulse(vibrate,vibrate>=10);
    if(!audible())return;
+   const layer=LAYERS[owner+':'+key];
+   if(layer)click(layer[0],layer[1]*Math.min(1.2,strength),pan);
    if(materials.has(owner))return material(owner,key,strength,pan,pitch,vibrate);
    if(owner==='zipper'&&samples.co1){
      if(motion.matches)take('hardware',.16,pan,1.23);else if(key==='stop')zipStop(pan);
@@ -895,7 +899,13 @@ const effects=(()=>{
    try{play(struck(key),Math.min(1.36,strength),pan,pitch*(.973+.054*Math.random()),false,owner)}
    catch{/* A failed audio device must never interrupt movement. */}
  }
- return {setGrid(v){gridQuiet=!!v;if(gridQuiet)silence()},arm,foleyFrame,measure,journey,prepare,follow(...args){try{follow(...args)}catch{}},zipTap(...args){try{zipTap(...args)}catch{}},unlock,hide,contact,bead,latch,bubble,flow,wall,silence,quietWater}
+ // Small recorded clicks (Josh Comeau's Button Sounds, MIT) layered under the switches' own sounds and on the page controls.
+ // Several takes each, picked at random so a repeated click never sounds the same.
+ function click(name,level=.4,pan=0){
+   if(!audible()||!CLICKS[name])return;
+   try{play(pick('k_'+name+'_',CLICKS[name]),level,pan,.985+Math.random()*.03,false,'ui')}catch{}
+ }
+ return {click,setGrid(v){gridQuiet=!!v;if(gridQuiet)silence()},arm,foleyFrame,measure,journey,prepare,follow(...args){try{follow(...args)}catch{}},zipTap(...args){try{zipTap(...args)}catch{}},unlock,hide,contact,bead,latch,bubble,flow,wall,silence,quietWater}
 })();
 
 const images=new Map(),active=new Set(),queue=new Map(),controllers=new Map(),residents=new Set(),resting=new Set();
@@ -1686,6 +1696,13 @@ for(const [id,d] of [['#all',0],['#prev',-1],['#next',1]]){
     if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
     e.preventDefault();if(d)browse(d);else showCollection();
   };
+}
+// Page controls click softly when pressed (pointer) or activated from the keyboard.
+{
+  const sounds={'#prev':['soft',.3],'#next':['soft',.3],'#all':['key',.28],'#full':['key',.28],'#pace':['knob',.32],'.returnGrid':['key',.28]};
+  const hit=(el,e)=>{for(const sel in sounds)if(el.closest(sel)){const [n,l]=sounds[sel];effects.click(n,l);return}};
+  document.addEventListener('pointerdown',e=>{if(e.button===0)hit(e.target,e)},true);
+  document.addEventListener('click',e=>{if(e.detail===0)hit(e.target,e)},true);
 }
 $('#pace').onclick=()=>{setSpeed(speed===1?.5:speed===.5?.25:1);live.textContent='Speed '+speed+'×'};
 

@@ -24,8 +24,8 @@ export const spec = {
   "throwTime": 0,
   "tilt": 0,
   "assets": {
-    "shade": "/images/pull-cord/shade.3493508f21.webp?v=r18h",
-    "shadeN": "/images/pull-cord/shadeN.b41bc0e8d0.webp?v=r18h"
+    "shade": "/images/pull-cord/shade.3493508f21.webp?v=r18i",
+    "shadeN": "/images/pull-cord/shadeN.b41bc0e8d0.webp?v=r18i"
   },
   "scale": 1.15,
   "cursor": "ns-resize",

@@ -27,14 +27,14 @@ export const spec = {
     225
   ],
   "assets": {
-    "mint": "/images/pop-up/mint.56232397d7.webp?v=r18h",
-    "knob": "/images/pop-up/knob.d6437e0ebe.webp?v=r18h",
-    "slice0": "/images/pop-up/slice0.f79885c36b.webp?v=r18h",
-    "slice1": "/images/pop-up/slice1.4c31b8f837.webp?v=r18h",
-    "slice2": "/images/pop-up/slice2.587210b040.webp?v=r18h",
-    "slice3": "/images/pop-up/slice3.bf553d157c.webp?v=r18h",
-    "slice4": "/images/pop-up/slice4.52fb93414e.webp?v=r18h",
-    "slice5": "/images/pop-up/slice5.b25bd88ecc.webp?v=r18h"
+    "mint": "/images/pop-up/mint.56232397d7.webp?v=r18i",
+    "knob": "/images/pop-up/knob.d6437e0ebe.webp?v=r18i",
+    "slice0": "/images/pop-up/slice0.f79885c36b.webp?v=r18i",
+    "slice1": "/images/pop-up/slice1.4c31b8f837.webp?v=r18i",
+    "slice2": "/images/pop-up/slice2.587210b040.webp?v=r18i",
+    "slice3": "/images/pop-up/slice3.bf553d157c.webp?v=r18i",
+    "slice4": "/images/pop-up/slice4.52fb93414e.webp?v=r18i",
+    "slice5": "/images/pop-up/slice5.b25bd88ecc.webp?v=r18i"
   },
   "span": 1190,
   "phone": 0.87,
