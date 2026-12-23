@@ -1,4 +1,4 @@
-// Under Pressure
+// Domino Effect
 function specimen(slug, face, what, palette, opts = {}) {
   const name = slug
     .split('-')
@@ -26,7 +26,7 @@ function specimen(slug, face, what, palette, opts = {}) {
     physical: true,
     direct: true,
     assets: {},
-    sound: false,
+    sound: true,
     fonts: ['24px ' + face],
     ...opts,
   }
@@ -307,7 +307,12 @@ function studio(e) {
 }
 
 
-export const spec = specimen('under-pressure', 'Press', 'bubble', ['ffe8b1', '401904', 'b35409', 'ffab0045'])
+export const spec = specimen('domino-effect', 'Domino', 'brass roller', [
+  'e9e5da',
+  '361b15',
+  'a6341b',
+  'b7945c1b',
+])
 export function create(e) {
   const {
     group,
@@ -348,241 +353,209 @@ export function create(e) {
   } = e
   const { shell, clip, lid, lens } = studio(e)
 
-  const rng = rnd(103),
-    dust = Array.from({ length: 69 }, (_, i) => [
-      rng() * 675 - 337,
-      rng() * 256 - 128,
-      i % 7 === 0 ? 6 + rng() * 5 : 1 + rng() * 3,
-    ])
-  let fizzing = 0
-  const drops = [spring(5.7, 0.79), spring(7.6, 0.78), spring(9.1, 0.79), spring(4.9, 0.81)]
-  function bubble() {
-    dot(
-      0,
-      0,
-      118,
-      rad(
+  const blades = Array.from({ length: 30 }, (_, i) => spring(24 + cos(i * 2.7) * 2.6, 0.46))
+  // Compress only the last few slats under the round ends of the housing.
+  const contacts = blades.map((_, i) => {
+    const x = ((i - 14.5) * 24.16) / 524
+    return (
+      0.5 +
+      Math.sign(x) * (abs(x) < 0.35 ? abs(x) : 0.35 + 0.14 * (1 - Math.exp(-7.14 * (abs(x) - 0.35))))
+    )
+  })
+  // Several slats are caught mid-fall at once, each a beat after its neighbour.
+  const target = (p, i) => ramp(p, contacts[i] - 0.05, contacts[i] + 0.05)
+  const face = []
+  let front = 0,
+    heard = -1
+  const carriage = spring(25, 0.52)
+  function handle() {
+    const brass = horiz(
+      -46,
+      46,
+      '#6d3514',
+      '#df9451',
+      '#ffca76',
+      '#fff2b8',
+      '#f9c061',
+      '#cd7e29',
+      '#985315',
+      '#d5933f',
+      '#794014',
+    )
+    shadow(5, 13, 14, '#1c0802a1')
+    box(-47, -111, 94, 222, 27, '#512806')
+    unshadow()
+    box(
+      -47,
+      -116,
+      94,
+      227,
+      29,
+      vert(-116, 111, '#fff6cc', '#e8b26a', '#83511f', '#5d2c0b', '#ffcb6c', '#7a421c'),
+      '#63310a',
+      1.4,
+    )
+    box(-44, -113, 88, 219, 26, brass)
+    box(-40, -111, 80, 214, 23, vert(-111, 103, '#fff7cdab', '#ffb23a00', '#fbe78f00', '#6a270544'))
+    for (const side of [-1, 1])
+      group(
+        0,
+        0,
+        () => {
+          box(-45, 77, 90, 9, 3, '#66310f')
+          box(-45, 78, 90, 5, 2, brass)
+          box(-44, 87, 88, 3, 1.5, '#ffe39c87')
+          line(-24, 102, 24, 102, '#ffebab82', 1.3)
+          line(-42, 84, 42, 84, '#401303cc', 1.1)
+          box(-43, 88, 86, 2, 1, horiz(-43, 43, '#8e491e', '#fffdc8', '#ffffdc', '#e49735', '#7b3e13'))
+          path(
+            'M-42 91 Q-39 104 -26 105 H25 Q40 103 43 91 Q43 108 24 109 H-25 Q-42 107 -42 91',
+            vert(90, 109, '#58210d70', '#743916', '#ffd771'),
+          )
+        },
+        0,
         1,
-        -5,
-        124,
-        '#ffe5a1',
-        '#ffc447',
-        [0.73, '#ffa511'],
-        [0.84, '#f78302'],
-        [0.91, '#ba4902'],
-        [0.95, '#fff4c8'],
-        '#ff991c',
-      ),
-      '#a34c0677',
-      2,
-    )
-    dot(
-      0,
-      0,
-      114,
-      vert(-114, 114, '#833705b0', '#ee750055', '#fff9cf14', '#fff4b54d', '#ffffe4da', '#fff3d6bd'),
-    )
-    path(
-      'M-111 -6 Q-86 -130 48 -91 Q93 -65 108 -21 Q22 -95 -111 -6',
-      vert(-91, -6, '#ffebae', '#ffffff00'),
-    )
-    path(
-      'M-101 32 Q-16 148 99 30 Q44 149 -61 88 Q-89 64 -101 32',
-      vert(32, 108, '#ffffd900', '#ffffe1', '#fff'),
-    )
-    path('M-90 62 Q-48 104 4 102 Q-6 112 -49 97 Q-73 86 -90 62', '#ffefd0')
-    path('M-109 -31 C-77 -141 82 -136 110 -28 C74 -146 -79 -142 -109 -31', '#fff9d9')
-    path('M58 -93 Q107 -67 109 4 Q95 -69 58 -93', '#fffbe6d9')
-    glow(20, 75, 76, '#fffcc440', 0.26)
+        side,
+      )
+    box(-47, -75, 94, 150, 6, brass, '#b76716', 1)
+    scope(() => {
+      box(-46, -74, 92, 148, 6)
+      e.c.clip()
+      grain(-50, -75, 100, 151, 0.23, 0.54)
+    })
+    for (const t of [-1, 1]) {
+      line(-45, 74 * t, 45, 74 * t, '#692d0e', 1.6)
+      line(-44, 71 * t, 44, 71 * t, '#ffffc89c', 1.8)
+    }
+    line(-42, -72, -42, 72, '#ffe7a1', 1.4)
+    line(42, -72, 42, 72, '#6432099c', 1.6)
   }
   return control(e, {
-    distance: 420,
-    k: 9.12,
-    damp: 0.895,
-    follow: 8.6,
-    elastic: 14,
-    alive: () => true,
+    distance: 524,
+    k: 12.1,
+    damp: 0.84,
     grab(q, d, sound) {
-      sound('touch', 0.45, 1, 6, (e.pos - 0.5) * 0.6)
+      sound('touch', 0.5, 1, 5, (e.pos - 0.5) * 0.7)
     },
     land(p, k, sound) {
-      sound(p ? 'on' : 'off', 0.45 + 0.5 * k, 1, [8, 22, 13], p ? 0.3 : -0.3)
+      sound(p ? 'on' : 'off', 0.55 + 0.45 * k, 1, 18, p ? 0.35 : -0.35)
     },
-    hum(dt, p, { stretch }) {
-      const m = Math.min(1, abs(e.velocity) * 0.34 + abs(stretch) * 0.3)
-      if (m > 0.03) e.effects.drone('under-pressure', 'glug', 0.55 * m, 0.55 + 0.4 * m, (p - 0.5) * 0.6)
-      fizzing += dt * m * 7
-      if (fizzing > 1) {
-        fizzing = -Math.random()
-        e.effects.foley('under-pressure', 'blip', 0.16 + 0.2 * m, (p - 0.5) * 0.6, 0.75 + 0.5 * Math.random(), 0)
-      }
+    hum(dt, p) {
+      const m = Math.min(1, abs(e.velocity) * 0.34)
+      if (m > 0.02) e.effects.drone('domino-effect', 'roll', 0.1 + 0.36 * m, 0.7 + 0.5 * m, (p - 0.5) * 0.7)
     },
     reset(p) {
-      for (const a of drops) a.reset(p)
+      front = p
+      blades.forEach((a, i) => {
+        a.reset(target(p, i))
+        face[i] = p > 0.5
+      })
+      carriage.reset()
     },
-    tick(h, p) {
-      for (const a of drops) a.step(h, p)
+    tick(h, p, props, sound) {
+      front += clamp(p - front, -h * 3.7, h * 3.7)
+      blades.forEach((a, i) => {
+        a.step(h, target(front, i))
+        // The clack belongs to the moment a slat lands flat, not to the roller passing it.
+        if (face[i] !== a.x > 0.93 && (a.x > 0.93 || a.x < 0.07)) {
+          face[i] = a.x > 0.93
+          // Slats landing in the same instant are heard as one.
+          if (e.clock - heard < 0.016) return
+          heard = e.clock
+          sound('slat', 0.26 + Math.min(0.4, abs(a.v) * 0.018), 0.9 + 0.22 * (i / 29) + (face[i] ? 0.05 : -0.04), i % 3 ? 0 : 5, (i - 14.5) / 24)
+        }
+      })
+      carriage.step(h, clamp(e.velocity, -4, 4))
     },
-    moving: () => drops.some((a) => a.v),
-    draw(p, { stretch: s, impact, y, lag }) {
-      const x = p * 420 - 210,
-        cy = y * 14 + impact * 7
-      shell('amber', ['#fffbe0', '#ffdc8b', '#bd5a0d', '#803300'])
+    moving: () => !!carriage.v || blades.some((a) => a.v),
+    draw(p, { impact, y }) {
+      shell('alloy', ['#fffdf6', '#e4d9c5', '#b1a18c', '#443a32'])
+      const x = 524 * p - 262
       clip(() => {
-        rect(
-          -365,
-          -145,
-          730,
-          290,
-          vert(-145, 145, '#8b2b00', '#cf5000', '#f77a02', '#ffa612', '#ffca23', '#ff9a04', '#ffec86'),
-        )
-        glow(-152 + 340 * p, 67, 306, '#fff48bdb', 0.48)
-        glow(x, 115, 183, '#fffec2ee', 0.25)
-        const wake = abs(s)
-        fade(0.76, () => {
-          glow(x + 14, 17, 139, '#99430560', 0.91)
-          glow(x - 8, 124, 98, '#fffad8ef', 0.095)
-          glow(x + 58, 121, 64, '#ffffffb2', 0.027)
-        })
-        stamp('amber specks', -360, -144, 720, 288, () => {
-          const seed = rnd(35)
-          for (let i = 0; i < 190; i++) {
-            const a = seed() * 718 - 359,
-              b = seed() * 260 - 130
-            dot(a, b, 0.3 + seed() * 0.91, seed() > 0.45 ? '#fffec397' : '#a3470156')
-          }
-        })
-
-        function fizz(inside) {
-          for (const [u, home, r] of dust) {
-            // Bigger bubbles climb faster and fade in again at the bottom.
-            const travel = (home + 134 - e.clock * (0.9 + r * 0.62)) % 268
-            const v = (travel < 0 ? travel + 268 : travel) - 134
-            const d = Math.hypot(u - x, v - cy)
-            const b = Math.exp((-d * d) / 23000)
-            const angle = (u - x) / 54
-            const xx = u + 39 * s * b + 9 * b * sin(v / 25),
-              yy = v + 30 * s * b * sin(angle) + 8 * y * b
-
-            if (inside) {
-              if (d > 145) continue
-              const ratio = 1.16 + 0.38 * (d / 110) ** 2
-              lens(x + (xx - x) * ratio, cy + (yy - cy) * ratio, 1.46 * r, '#9b4412')
-            } else fade((1 - ramp(abs(yy), 104, 134)) , () => lens(xx, yy, r, '#b64902'))
-          }
+        rect(-362, -146, 724, 292, vert(-144, 144, '#1b1714', '#90816e', '#403932', '#17120f'))
+        for (let i = 0; i < 30; i++) {
+          const t = blades[i].x,
+            a = t * PI,
+            w = abs(cos(a)) * 22.9,
+            n = abs(sin(a)),
+            red = cos(a) < 0
+          const X = (i - 14.5) * 24.16
+          const k = clamp((abs(X) - 229) / 145)
+          const h = 145 * sqrt(1 - k * k) + 5
+          const base = red
+            ? ['#ff9e74', '#ff562d', '#fc3712', '#df240b', '#be1f0d']
+            : ['#fffefa', '#fffef8', '#f6efe4', '#efe5d3', '#d9cab3']
+          group(
+            X,
+            n * 5,
+            () => {
+              box(-11.6, -h, 23.2, h * 2, 4, '#423429')
+              const left = -w / 2 + sin(a) * 2.4
+              fade(n, () =>
+                box(-11.6, -h, 23.2, h * 2, 3, horiz(-11, 11, '#29160b', '#211007', '#643719')),
+              )
+              box(left - 5 * n, -h, w + 5 * n, 2 * h, 3, vert(-h, h, '#ccb99b', '#8b7961', '#4e3826'))
+              if (w > 1) {
+                box(left, -h, w, h * 2, Math.min(w * 0.3, 5), vert(-h, h, ...base))
+                box(
+                  left,
+                  -h,
+                  w,
+                  h * 2,
+                  4,
+                  horiz(left, left + w, '#fff7', '#fff0', '#fff0', '#21090022'),
+                )
+                line(left + 1, -h + 4, left + 1, h - 5, red ? '#ffc18d' : '#fff', 1.4)
+                const turn = sin(2 * a)
+                fade(n, () => box(left, -h, w, h * 2, 3, turn > 0 ? '#4e1c03ab' : '#fff4baa8'))
+                fade(Math.max(0, -turn), () =>
+                  box(left, -h, w, 2 * h, 3, vert(-h, h, '#fff1', '#fffeb4af', '#fff0', '#fff2')),
+                )
+                fade(clamp(abs(blades[i].v) * 0.11), () =>
+                  line(left + w - 1, -h + 5, left + w - 1, h - 6, '#fff7d5ad', 1),
+                )
+                const tilt = abs(sin((blades[i - 1]?.x || 0) * PI))
+                fade(tilt * 0.56, () =>
+                  box(left, -h, w, 2 * h, 3, horiz(left, left + w, '#49230cb0', '#49230c00')),
+                )
+              }
+            },
+            0,
+            1,
+            1 + n * 0.05,
+          )
         }
-        fizz(false)
-        let loss = 0
-        for (let i = 0; i < 4; i++) {
-          const tx = drops[i].x * 420 - 210,
-            ty = cy + [-35, 28, -7, 61][i] * ramp(abs(tx - x), 70, 216)
-          const d = Math.hypot(tx - x, ty - cy),
-            r = [31, 24, 14, 10][i] * ramp(d, 97, 175)
-          if (r > 0.01) {
-            loss += r * r
-            group(
-              x,
-              cy,
-              () => {
-                let neck = 1 - ramp(d, 142, 204 - i * 5)
-                if (neck > 0.01)
-                  group(
-                    0,
-                    0,
-                    () => {
-                      path(
-                        'M50 -66 Q112 -9 ' + d + ' -' + r * 0.77 + ' V' + r * 0.77 + ' Q112 8 50 66Z',
-                        vert(-22, 22, '#ed8a07', '#ffcb4a', '#fff69b'),
-                        '#ffc964',
-                        2,
-                      )
-                    },
-                    0,
-                    1,
-                    neck,
-                  )
-              },
-              Math.atan2(ty - cy, tx - x),
-            )
-            group(
-              tx,
-              ty,
-              () => {
-                stamp('air', -121, -121, 242, 242, bubble)
-                oval(-50, -71, 33, 13, '#fff')
-              },
-              -0.33,
-              r / 118,
-            )
-          }
-        }
-        const wobble = 0.011 * sin(e.clock * 1.3)
-        const sx = 1 + 0.17 * wake - 0.34 * impact + 0.047 * e.press + wobble,
-          sy = (1 - loss / 27300) / sx
-        const tail = 60 * wake * (0.62 + 0.38 * abs(s))
-        const L = -117 - (s > 0 ? tail : 0),
-          R = 117 + (s < 0 ? tail : 0)
-        const D =
-          'M0 -117 C73 -117 ' +
-          R +
-          ' -57 ' +
-          R +
-          ' 0 C' +
-          R +
-          ' 57 75 117 0 117 C-72 117 ' +
-          L +
-          ' 56 ' +
-          L +
-          ' 0 C' +
-          L +
-          ' -56 -72 -117 0 -117Z'
+        stamp('slots', -369, -149, 738, 298, () => {
+          track(-361, -144, 722, 288, 144, 22, 4, 13, '#33170093')
+          box(-357, -140, 714, 280, 140, null, vert(-140, 140, '#25170c66', '#81542e11', '#fff9'), 2)
+        })
+        const l = x * 0.51 + e.hoverX * 45
+        rect(-362, -145, 724, 290, grad(l - 115, -150, l + 80, -92, '#fff0', '#fff7c538', '#fff0'))
+        glow(x + 10, 16, 94, '#2b0c0094', 1.9)
+        glow(x + 4, 0, 76, '#351000c4', 2.08)
         group(
           x,
-          cy,
+          3 * e.press + 5 * y,
           () => {
-            scope(() => {
-              e.c.clip(path(D))
-              // Refract the bubble toward the wake without moving its leading highlight.
-              group(
-                (R + L) / 2,
-                0,
-                () => stamp('air', -121, -121, 242, 242, bubble),
-                0,
-                (R - L) / 234,
-                1,
-              )
-            })
-            path(D, null, vert(-117, 117, '#fff6b7', '#bc500377', '#ffec8d', '#fffdfa'), 2.3)
-            scope(() => {
-              dot(0, 0, 99)
-              e.c.clip()
-              fade(0.7, () => {
-                e.c.scale(1 / sx, 1 / sy)
-                e.c.translate(-x, -cy)
-                fizz(true)
+            stamp('roller', -85, -146, 170, 302, handle)
+            for (let j = 0; j < 33; j++) {
+              const a = (j * TAU) / 33 + (p * 524) / 46
+              if (cos(a) < 0.02) continue
+              const u = sin(a) * 45
+              fade(cos(a), () => {
+                line(u, -69, u, 69, '#592004a0', 3 * cos(a))
+                line(u + 1.25, -69, u + 1.25, 69, '#fffdd2c9', 1.55 * cos(a))
               })
-            })
-            group(
-              -45 + e.hoverX * 13 - 12 * s,
-              -72 + e.hoverY * 9,
-              () => {
-                glow(0, 0, 65, '#fffbe3cc', 0.6)
-                oval(0, 0, 36, 11, '#fffff2')
-                dot(-43, 4, 4.5, '#fff')
-              },
-              -0.49 + s * 0.14,
-            )
-            path('M95 21 Q92 53 63 67 Q80 63 95 21', '#fffcea')
-            glow(-12, 100, 51, '#ffffff93', 0.09)
-            path('M-112 -5 Q-119 59 -45 102 Q-105 61 -112 -5', '#fff8dc9e')
-            glow(-5, 111, 62, '#fffea4c9', 0.12)
+            }
+            glow(-12 + 8 * e.hoverX, -15, 16, '#fff7bb7a', 5.9)
+            glow(-14 + 8 * e.hoverX, -94, 18, '#fffcdf99', 0.62)
+            glow(30, 91, 8, '#ffec9580', 0.81)
           },
-          -0.075 * s,
-          sx,
-          sy,
+          -0.02 * carriage.x,
+          1 - e.press * 0.03,
+          1 - impact * 0.06,
         )
       })
-      lid(1, '#a13a00be')
     },
   })
 }

@@ -26,7 +26,7 @@ function specimen(slug, face, what, palette, opts = {}) {
     physical: true,
     direct: true,
     assets: {},
-    sound: false,
+    sound: true,
     fonts: ['24px ' + face],
     ...opts,
   }

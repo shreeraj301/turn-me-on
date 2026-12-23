@@ -1,4 +1,4 @@
-// Total Eclipse
+// Under Pressure
 function specimen(slug, face, what, palette, opts = {}) {
   const name = slug
     .split('-')
@@ -26,7 +26,7 @@ function specimen(slug, face, what, palette, opts = {}) {
     physical: true,
     direct: true,
     assets: {},
-    sound: false,
+    sound: true,
     fonts: ['24px ' + face],
     ...opts,
   }
@@ -307,9 +307,7 @@ function studio(e) {
 }
 
 
-export const spec = specimen('total-eclipse', 'Eclipse', 'shutter', ['191923', '170e17', '693319', 'f0a04f21'], {
-  darkRoom: true,
-})
+export const spec = specimen('under-pressure', 'Press', 'bubble', ['ffe8b1', '401904', 'b35409', 'ffab0045'])
 export function create(e) {
   const {
     group,
@@ -350,213 +348,241 @@ export function create(e) {
   } = e
   const { shell, clip, lid, lens } = studio(e)
 
-  const iris = spring(10, 0.89)
-  // Fraction of the solar disk visible behind an equal-radius occulting disk.
-  function exposed(p) {
-    const d = clamp((p * 428) / 218)
-    return (2 * (Math.asin(d) + d * sqrt(1 - d * d))) / PI
-  }
-  const seed = rnd(795)
-  const stars = Array.from({ length: 38 }, () => [
-    seed() * 742 - 371,
-    seed() * 290 - 145,
-    0.3 + seed() ** 2,
-  ])
-  // Fine streamers, drawn once and turned slowly against each other so the corona never holds still.
-  function streamers(seedling) {
-    const rand = rnd(seedling)
-    const lobes = Array.from({ length: 7 }, () => [rand() * TAU, 0.16 + rand() * 0.3, 26 + rand() * 40])
-    e.c.globalCompositeOperation = 'lighter'
-    for (let i = 0; i < 1500; i++) {
-      const a = rand() * TAU
-      let reach = 13 + 9 * rand()
-      for (const [m, w, k] of lobes) {
-        const q = Math.atan2(sin(a - m), cos(a - m)) / w
-        reach += k * Math.exp(-q * q) * (0.35 + 0.65 * rand())
-      }
-      const x = cos(a),
-        y = sin(a),
-        R = 106 + reach,
-        bend = 0.05 * (rand() - 0.5)
-      path(
-        'M' + x * 104 + ' ' + y * 104 + ' Q' + (x + bend * y) * (106 + reach * 0.5) + ' ' + (y - bend * x) * (106 + reach * 0.5) + ' ' + x * R + ' ' + y * R,
-        null,
-        rad(0, 0, R, 'rgba(255,214,140,0)', [104 / R, 'rgba(255,222,156,' + (0.1 + 0.16 * rand()) + ')'], 'rgba(255,140,50,0)'),
-        0.5 + rand() * 1.5,
-      )
-    }
-  }
-  function corona() {
-    const rand = rnd(178)
-    glow(0, 0, 204, '#ff802558')
-    for (let j = 0; j < 32; j++) {
-      const a = rand() * TAU
-      const k = rand() ** 2
-      group(0, 0, () => glow(104, 0, 42 + 46 * k, '#f68b3529', 0.09 + 0.2 * k), a)
-    }
+  const rng = rnd(103),
+    dust = Array.from({ length: 69 }, (_, i) => [
+      rng() * 675 - 337,
+      rng() * 256 - 128,
+      i % 7 === 0 ? 6 + rng() * 5 : 1 + rng() * 3,
+    ])
+  let fizzing = 0
+  const drops = [spring(5.7, 0.79), spring(7.6, 0.78), spring(9.1, 0.79), spring(4.9, 0.81)]
+  function bubble() {
     dot(
       0,
       0,
-      152,
+      118,
       rad(
-        0,
-        0,
-        152,
-        '#ff9d00',
-        [0.706, '#ffe594'],
-        [0.76, '#ffbb3d8f'],
-        [0.86, '#ff670528'],
-        '#ff750000',
+        1,
+        -5,
+        124,
+        '#ffe5a1',
+        '#ffc447',
+        [0.73, '#ffa511'],
+        [0.84, '#f78302'],
+        [0.91, '#ba4902'],
+        [0.95, '#fff4c8'],
+        '#ff991c',
       ),
+      '#a34c0677',
+      2,
     )
-    dot(0, 0, 108, rad(-11, -10, 120, '#ffffff', '#fffff4', '#fffaad', '#ffc347'), '#ffffc3', 3)
-    scope(() => {
-      dot(0, 0, 106)
-      e.c.clip()
-      grain(-110, -110, 220, 220, 0.22)
-    })
-    dot(0, 0, 109, null, vert(-109, 109, '#fff', '#ffebb3', '#fffac7', '#ffb863'), 1.75)
-  }
-  function lunar() {
-    dot(0, 0, 110, vert(-109, 110, '#838796', '#242530', '#070709', '#33313e', '#868288'))
-    dot(0, 0, 107, rad(-47, -84, 202, '#343746', '#171922', '#0b0c14', '#030409', '#15151c'))
-    dot(0, 0, 103, null, vert(-103, 103, '#ffffff16', '#ffffff03', '#ffffff0d'), 1.4)
-    scope(() => {
-      dot(0, 0, 106)
-      e.c.clip()
-      const rand = rnd(17)
-      for (let i = 0; i < 620; i++) {
-        const a = rand() * TAU,
-          r = 105 * sqrt(rand())
-        const v = 1 + rand() ** 5 * 18
-        glow(cos(a) * r, sin(a) * r, v, rand() > 0.56 ? '#06050e21' : '#b7b2a409')
-      }
-      grain(-110, -110, 220, 220, 0.19)
-    })
-    path('M-106 -14 Q-91 -99 -9 -107 Q-91 -93 -106 -14', '#ffffff48')
+    dot(
+      0,
+      0,
+      114,
+      vert(-114, 114, '#833705b0', '#ee750055', '#fff9cf14', '#fff4b54d', '#ffffe4da', '#fff3d6bd'),
+    )
+    path(
+      'M-111 -6 Q-86 -130 48 -91 Q93 -65 108 -21 Q22 -95 -111 -6',
+      vert(-91, -6, '#ffebae', '#ffffff00'),
+    )
+    path(
+      'M-101 32 Q-16 148 99 30 Q44 149 -61 88 Q-89 64 -101 32',
+      vert(32, 108, '#ffffd900', '#ffffe1', '#fff'),
+    )
+    path('M-90 62 Q-48 104 4 102 Q-6 112 -49 97 Q-73 86 -90 62', '#ffefd0')
+    path('M-109 -31 C-77 -141 82 -136 110 -28 C74 -146 -79 -142 -109 -31', '#fff9d9')
+    path('M58 -93 Q107 -67 109 4 Q95 -69 58 -93', '#fffbe6d9')
+    glow(20, 75, 76, '#fffcc440', 0.26)
   }
   return control(e, {
-    distance: 428,
-    k: 10.7,
-    damp: 0.93,
+    distance: 420,
+    k: 9.12,
+    damp: 0.895,
+    follow: 8.6,
+    elastic: 14,
     alive: () => true,
     grab(q, d, sound) {
-      sound('touch', 0.45, 1, 5, (e.pos - 0.5) * 0.6)
+      sound('touch', 0.45, 1, 6, (e.pos - 0.5) * 0.6)
     },
     land(p, k, sound) {
-      sound(p ? 'on' : 'off', 0.55 + 0.4 * k, 1, p ? 15 : [6, 40, 12], p ? 0.3 : -0.3)
+      sound(p ? 'on' : 'off', 0.45 + 0.5 * k, 1, [8, 22, 13], p ? 0.3 : -0.3)
     },
-    hum(dt, p) {
-      const m = Math.min(1, abs(e.velocity) * 0.3)
-      const light = clamp(iris.x)
-      if (m > 0.02) e.effects.drone('total-eclipse', 'slide', 0.36 * m, 0.6 + 0.3 * m, (p - 0.5) * 0.6)
-      e.effects.drone('total-eclipse', 'corona', 0.05 + 0.2 * light, 0.72 + 0.28 * light, -0.3)
+    hum(dt, p, { stretch }) {
+      const m = Math.min(1, abs(e.velocity) * 0.34 + abs(stretch) * 0.3)
+      if (m > 0.03) e.effects.drone('under-pressure', 'glug', 0.55 * m, 0.55 + 0.4 * m, (p - 0.5) * 0.6)
+      fizzing += dt * m * 7
+      if (fizzing > 1) {
+        fizzing = -Math.random()
+        e.effects.foley('under-pressure', 'blip', 0.16 + 0.2 * m, (p - 0.5) * 0.6, 0.75 + 0.5 * Math.random(), 0)
+      }
     },
     reset(p) {
-      iris.reset(exposed(p))
+      for (const a of drops) a.reset(p)
     },
     tick(h, p) {
-      iris.step(h, exposed(p))
+      for (const a of drops) a.step(h, p)
     },
-    moving: () => !!iris.v,
-    level: (p) => 0.19 * p + 0.13 * exposed(p) + 0.68 * iris.x,
-    draw(p, { impact, y }) {
-      shell('graphite', ['#9b9190', '#44414a', '#1b1921', '#05050b'], 1.65)
-      const x = 428 * p - 214,
-        open = exposed(p),
-        shine = clamp(iris.x * 0.69 + 0.31 * open)
-      const cy = y * 6
+    moving: () => drops.some((a) => a.v),
+    draw(p, { stretch: s, impact, y, lag }) {
+      const x = p * 420 - 210,
+        cy = y * 14 + impact * 7
+      shell('amber', ['#fffbe0', '#ffdc8b', '#bd5a0d', '#803300'])
       clip(() => {
-        stamp('sky', -363, -146, 726, 292, () => {
-          rect(-364, -146, 728, 292, vert(-144, 144, '#05050a', '#100f18', '#191a28', '#070810'))
-          const rand = rnd(75)
-          for (let i = 0; i < 137; i++) {
-            const X = rand() * 724 - 362,
-              Y = rand() * 288 - 144,
-              r = rand() ** 4
-            dot(X, Y, 0.28 + r * 0.88, 'rgba(255,239,211,' + (0.24 + rand() * 0.6) + ')')
-            if (r > 0.83) glow(X, Y, 6, '#ffc07864')
+        rect(
+          -365,
+          -145,
+          730,
+          290,
+          vert(-145, 145, '#8b2b00', '#cf5000', '#f77a02', '#ffa612', '#ffca23', '#ff9a04', '#ffec86'),
+        )
+        glow(-152 + 340 * p, 67, 306, '#fff48bdb', 0.48)
+        glow(x, 115, 183, '#fffec2ee', 0.25)
+        const wake = abs(s)
+        fade(0.76, () => {
+          glow(x + 14, 17, 139, '#99430560', 0.91)
+          glow(x - 8, 124, 98, '#fffad8ef', 0.095)
+          glow(x + 58, 121, 64, '#ffffffb2', 0.027)
+        })
+        stamp('amber specks', -360, -144, 720, 288, () => {
+          const seed = rnd(35)
+          for (let i = 0; i < 190; i++) {
+            const a = seed() * 718 - 359,
+              b = seed() * 260 - 130
+            dot(a, b, 0.3 + seed() * 0.91, seed() > 0.45 ? '#fffec397' : '#a3470156')
           }
         })
-        fade(0.79 - 0.59 * shine, () => {
-          for (const [X, Y, k] of stars) {
-            const a = X - k * (p * 19 - e.hoverX * 3),
-              b = Y + k * (e.hoverY * 4 + cy)
-            const twinkle = 0.72 + 0.28 * sin(e.clock * (1.1 + k) + X)
-            dot(a, b, k * twinkle, '#fff5da')
-            if (k > 1) glow(a, b, 5, '#afa9ff68')
+
+        function fizz(inside) {
+          for (const [u, home, r] of dust) {
+            // Bigger bubbles climb faster and fade in again at the bottom.
+            const travel = (home + 134 - e.clock * (0.9 + r * 0.62)) % 268
+            const v = (travel < 0 ? travel + 268 : travel) - 134
+            const d = Math.hypot(u - x, v - cy)
+            const b = Math.exp((-d * d) / 23000)
+            const angle = (u - x) / 54
+            const xx = u + 39 * s * b + 9 * b * sin(v / 25),
+              yy = v + 30 * s * b * sin(angle) + 8 * y * b
+
+            if (inside) {
+              if (d > 145) continue
+              const ratio = 1.16 + 0.38 * (d / 110) ** 2
+              lens(x + (xx - x) * ratio, cy + (yy - cy) * ratio, 1.46 * r, '#9b4412')
+            } else fade((1 - ramp(abs(yy), 104, 134)) , () => lens(xx, yy, r, '#b64902'))
           }
-        })
-        fade(shine, () => {
-          glow(-207, -6, 640, '#ed6008ce', 0.69)
-          glow(-85, 127, 391, '#ffa23f7a', 0.29)
-        })
-        fade(shine * 0.6, () => glow(154, 117, 482, '#dd48075e', 0.2))
-        const beat = e.clock
-        group(-214, 0, () => {
-          stamp('sun', -221, -180, 442, 360, corona)
-          for (const [i, seedling, turn] of [
-            [0, 91, 0.021],
-            [1, 412, -0.014],
-          ])
-            fade(0.72 + 0.28 * sin(beat * 0.7 + i * 2.4), () =>
-              group(0, 0, () => stamp('streamers' + i, -180, -180, 360, 360, () => streamers(seedling)), beat * turn),
+        }
+        fizz(false)
+        let loss = 0
+        for (let i = 0; i < 4; i++) {
+          const tx = drops[i].x * 420 - 210,
+            ty = cy + [-35, 28, -7, 61][i] * ramp(abs(tx - x), 70, 216)
+          const d = Math.hypot(tx - x, ty - cy),
+            r = [31, 24, 14, 10][i] * ramp(d, 97, 175)
+          if (r > 0.01) {
+            loss += r * r
+            group(
+              x,
+              cy,
+              () => {
+                let neck = 1 - ramp(d, 142, 204 - i * 5)
+                if (neck > 0.01)
+                  group(
+                    0,
+                    0,
+                    () => {
+                      path(
+                        'M50 -66 Q112 -9 ' + d + ' -' + r * 0.77 + ' V' + r * 0.77 + ' Q112 8 50 66Z',
+                        vert(-22, 22, '#ed8a07', '#ffcb4a', '#fff69b'),
+                        '#ffc964',
+                        2,
+                      )
+                    },
+                    0,
+                    1,
+                    neck,
+                  )
+              },
+              Math.atan2(ty - cy, tx - x),
             )
-          dot(0, 0, 108, rad(-11, -10, 120, '#ffffff', '#fffff4', '#fffaad', '#ffc347'))
-        })
-        fade(shine * 0.72, () => {
-          glow(-207, 0, 257, '#fff280bb')
-          glow(-195, 0, 543, '#ffd1685c', 0.06)
-        })
-        fade(open * 0.71, () => {
-          glow(-98, 0, 107, '#ffb24288')
-          glow(-102, 1, 331, '#fffde46e', 0.031)
-          glow(98 + p * 30, 1, 39, '#ffbc4527')
-        })
+            group(
+              tx,
+              ty,
+              () => {
+                stamp('air', -121, -121, 242, 242, bubble)
+                oval(-50, -71, 33, 13, '#fff')
+              },
+              -0.33,
+              r / 118,
+            )
+          }
+        }
+        const wobble = 0.011 * sin(e.clock * 1.3)
+        const sx = 1 + 0.17 * wake - 0.34 * impact + 0.047 * e.press + wobble,
+          sy = (1 - loss / 27300) / sx
+        const tail = 60 * wake * (0.62 + 0.38 * abs(s))
+        const L = -117 - (s > 0 ? tail : 0),
+          R = 117 + (s < 0 ? tail : 0)
+        const D =
+          'M0 -117 C73 -117 ' +
+          R +
+          ' -57 ' +
+          R +
+          ' 0 C' +
+          R +
+          ' 57 75 117 0 117 C-72 117 ' +
+          L +
+          ' 56 ' +
+          L +
+          ' 0 C' +
+          L +
+          ' -56 -72 -117 0 -117Z'
         group(
           x,
           cy,
           () => {
-            stamp('moon', -114, -114, 228, 228, lunar)
-            dot(0, 0, 109, null, grad(-105, -20, 83, 43, '#ffdb93', '#d38f423d', '#00000000'), 2.4)
-            fade(1 - open, () => {
-              dot(0, 0, 108, null, vert(-107, 107, '#ffce62', '#fff9c4', '#faac46'), 3.3)
-              dot(0, 0, 109, rad(0, 0, 109, '#ff780000', [0.89, '#ff710000'], '#ff95004a'))
+            scope(() => {
+              e.c.clip(path(D))
+              // Refract the bubble toward the wake without moving its leading highlight.
+              group(
+                (R + L) / 2,
+                0,
+                () => stamp('air', -121, -121, 242, 242, bubble),
+                0,
+                (R - L) / 234,
+                1,
+              )
             })
-            fade(open, () => {
-              dot(0, 0, 107, horiz(-107, 71, '#ff963a63', '#89310017', '#e4944200'))
-              dot(0, 0, 108, null, grad(-107, -19, 12, 34, '#ffffe6', '#ffb8567a', '#ff811600'), 2.1)
-              dot(0, 0, 105, rad(-119, -24, 132, '#ffa53645', '#faa45009', '#ffbf6600'))
+            path(D, null, vert(-117, 117, '#fff6b7', '#bc500377', '#ffec8d', '#fffdfa'), 2.3)
+            scope(() => {
+              dot(0, 0, 99)
+              e.c.clip()
+              fade(0.7, () => {
+                e.c.scale(1 / sx, 1 / sy)
+                e.c.translate(-x, -cy)
+                fizz(true)
+              })
             })
+            group(
+              -45 + e.hoverX * 13 - 12 * s,
+              -72 + e.hoverY * 9,
+              () => {
+                glow(0, 0, 65, '#fffbe3cc', 0.6)
+                oval(0, 0, 36, 11, '#fffff2')
+                dot(-43, 4, 4.5, '#fff')
+              },
+              -0.49 + s * 0.14,
+            )
+            path('M95 21 Q92 53 63 67 Q80 63 95 21', '#fffcea')
+            glow(-12, 100, 51, '#ffffff93', 0.09)
+            path('M-112 -5 Q-119 59 -45 102 Q-105 61 -112 -5', '#fff8dc9e')
+            glow(-5, 111, 62, '#fffea4c9', 0.12)
           },
-          0,
-          1 - 0.023 * e.press + impact * 0.022,
+          -0.075 * s,
+          sx,
+          sy,
         )
-        const flash = (1 - ramp(p, 0.001, 0.079)) * (0.75 + 0.25 * e.press)
-        fade(flash, () => {
-          const phase = 0.61 - 0.115 * e.hoverY
-          const xx = -214 - 108 * cos(phase),
-            yy = -108 * sin(phase)
-          glow(xx, yy, 42, '#ff9f25ee')
-          glow(xx, yy, 85, '#ffce728a', 0.06)
-          glow(xx, yy, 15, '#ffffebff')
-          oval(xx, yy, 5, 3, '#fff')
-        })
-        const dx = p * 428,
-          d = Math.hypot(dx, cy),
-          h = sqrt(Math.max(0, 109 ** 2 - d * d * 0.25))
-        fade(ramp(d, 4, 35) * (1 - ramp(d, 182, 218)), () => {
-          const xx = -214 + 0.5 * dx + (h * cy) / d,
-            yy = 0.5 * cy - (h * dx) / d
-          glow(xx, yy, 50, '#ffab38a8')
-          glow(xx, yy, 13, '#fffcc7fa')
-          glow(xx, yy, 98, '#fff5c8c9', 0.025)
-          glow(xx, yy, 26, '#fff4c1b2', 0.16)
-          glow(-214 + 0.5 * dx - (h * cy) / d, 0.5 * cy + (h * dx) / d, 27, '#ffcb6284')
-        })
-        glow(-191, 139, 233, '#ffb84c90', 0.058)
       })
-      lid(0.28, '#08030eb0')
+      lid(1, '#a13a00be')
     },
   })
 }

@@ -1,4 +1,4 @@
-// Domino Effect
+// Total Eclipse
 function specimen(slug, face, what, palette, opts = {}) {
   const name = slug
     .split('-')
@@ -26,7 +26,7 @@ function specimen(slug, face, what, palette, opts = {}) {
     physical: true,
     direct: true,
     assets: {},
-    sound: false,
+    sound: true,
     fonts: ['24px ' + face],
     ...opts,
   }
@@ -307,12 +307,9 @@ function studio(e) {
 }
 
 
-export const spec = specimen('domino-effect', 'Domino', 'brass roller', [
-  'e9e5da',
-  '361b15',
-  'a6341b',
-  'b7945c1b',
-])
+export const spec = specimen('total-eclipse', 'Eclipse', 'shutter', ['191923', '170e17', '693319', 'f0a04f21'], {
+  darkRoom: true,
+})
 export function create(e) {
   const {
     group,
@@ -353,209 +350,213 @@ export function create(e) {
   } = e
   const { shell, clip, lid, lens } = studio(e)
 
-  const blades = Array.from({ length: 30 }, (_, i) => spring(24 + cos(i * 2.7) * 2.6, 0.46))
-  // Compress only the last few slats under the round ends of the housing.
-  const contacts = blades.map((_, i) => {
-    const x = ((i - 14.5) * 24.16) / 524
-    return (
-      0.5 +
-      Math.sign(x) * (abs(x) < 0.35 ? abs(x) : 0.35 + 0.14 * (1 - Math.exp(-7.14 * (abs(x) - 0.35))))
-    )
-  })
-  // Several slats are caught mid-fall at once, each a beat after its neighbour.
-  const target = (p, i) => ramp(p, contacts[i] - 0.05, contacts[i] + 0.05)
-  const face = []
-  let front = 0,
-    heard = -1
-  const carriage = spring(25, 0.52)
-  function handle() {
-    const brass = horiz(
-      -46,
-      46,
-      '#6d3514',
-      '#df9451',
-      '#ffca76',
-      '#fff2b8',
-      '#f9c061',
-      '#cd7e29',
-      '#985315',
-      '#d5933f',
-      '#794014',
-    )
-    shadow(5, 13, 14, '#1c0802a1')
-    box(-47, -111, 94, 222, 27, '#512806')
-    unshadow()
-    box(
-      -47,
-      -116,
-      94,
-      227,
-      29,
-      vert(-116, 111, '#fff6cc', '#e8b26a', '#83511f', '#5d2c0b', '#ffcb6c', '#7a421c'),
-      '#63310a',
-      1.4,
-    )
-    box(-44, -113, 88, 219, 26, brass)
-    box(-40, -111, 80, 214, 23, vert(-111, 103, '#fff7cdab', '#ffb23a00', '#fbe78f00', '#6a270544'))
-    for (const side of [-1, 1])
-      group(
-        0,
-        0,
-        () => {
-          box(-45, 77, 90, 9, 3, '#66310f')
-          box(-45, 78, 90, 5, 2, brass)
-          box(-44, 87, 88, 3, 1.5, '#ffe39c87')
-          line(-24, 102, 24, 102, '#ffebab82', 1.3)
-          line(-42, 84, 42, 84, '#401303cc', 1.1)
-          box(-43, 88, 86, 2, 1, horiz(-43, 43, '#8e491e', '#fffdc8', '#ffffdc', '#e49735', '#7b3e13'))
-          path(
-            'M-42 91 Q-39 104 -26 105 H25 Q40 103 43 91 Q43 108 24 109 H-25 Q-42 107 -42 91',
-            vert(90, 109, '#58210d70', '#743916', '#ffd771'),
-          )
-        },
-        0,
-        1,
-        side,
+  const iris = spring(10, 0.89)
+  // Fraction of the solar disk visible behind an equal-radius occulting disk.
+  function exposed(p) {
+    const d = clamp((p * 428) / 218)
+    return (2 * (Math.asin(d) + d * sqrt(1 - d * d))) / PI
+  }
+  const seed = rnd(795)
+  const stars = Array.from({ length: 38 }, () => [
+    seed() * 742 - 371,
+    seed() * 290 - 145,
+    0.3 + seed() ** 2,
+  ])
+  // Fine streamers, drawn once and turned slowly against each other so the corona never holds still.
+  function streamers(seedling) {
+    const rand = rnd(seedling)
+    const lobes = Array.from({ length: 7 }, () => [rand() * TAU, 0.16 + rand() * 0.3, 26 + rand() * 40])
+    e.c.globalCompositeOperation = 'lighter'
+    for (let i = 0; i < 1500; i++) {
+      const a = rand() * TAU
+      let reach = 13 + 9 * rand()
+      for (const [m, w, k] of lobes) {
+        const q = Math.atan2(sin(a - m), cos(a - m)) / w
+        reach += k * Math.exp(-q * q) * (0.35 + 0.65 * rand())
+      }
+      const x = cos(a),
+        y = sin(a),
+        R = 106 + reach,
+        bend = 0.05 * (rand() - 0.5)
+      path(
+        'M' + x * 104 + ' ' + y * 104 + ' Q' + (x + bend * y) * (106 + reach * 0.5) + ' ' + (y - bend * x) * (106 + reach * 0.5) + ' ' + x * R + ' ' + y * R,
+        null,
+        rad(0, 0, R, 'rgba(255,214,140,0)', [104 / R, 'rgba(255,222,156,' + (0.1 + 0.16 * rand()) + ')'], 'rgba(255,140,50,0)'),
+        0.5 + rand() * 1.5,
       )
-    box(-47, -75, 94, 150, 6, brass, '#b76716', 1)
-    scope(() => {
-      box(-46, -74, 92, 148, 6)
-      e.c.clip()
-      grain(-50, -75, 100, 151, 0.23, 0.54)
-    })
-    for (const t of [-1, 1]) {
-      line(-45, 74 * t, 45, 74 * t, '#692d0e', 1.6)
-      line(-44, 71 * t, 44, 71 * t, '#ffffc89c', 1.8)
     }
-    line(-42, -72, -42, 72, '#ffe7a1', 1.4)
-    line(42, -72, 42, 72, '#6432099c', 1.6)
+  }
+  function corona() {
+    const rand = rnd(178)
+    glow(0, 0, 204, '#ff802558')
+    for (let j = 0; j < 32; j++) {
+      const a = rand() * TAU
+      const k = rand() ** 2
+      group(0, 0, () => glow(104, 0, 42 + 46 * k, '#f68b3529', 0.09 + 0.2 * k), a)
+    }
+    dot(
+      0,
+      0,
+      152,
+      rad(
+        0,
+        0,
+        152,
+        '#ff9d00',
+        [0.706, '#ffe594'],
+        [0.76, '#ffbb3d8f'],
+        [0.86, '#ff670528'],
+        '#ff750000',
+      ),
+    )
+    dot(0, 0, 108, rad(-11, -10, 120, '#ffffff', '#fffff4', '#fffaad', '#ffc347'), '#ffffc3', 3)
+    scope(() => {
+      dot(0, 0, 106)
+      e.c.clip()
+      grain(-110, -110, 220, 220, 0.22)
+    })
+    dot(0, 0, 109, null, vert(-109, 109, '#fff', '#ffebb3', '#fffac7', '#ffb863'), 1.75)
+  }
+  function lunar() {
+    dot(0, 0, 110, vert(-109, 110, '#838796', '#242530', '#070709', '#33313e', '#868288'))
+    dot(0, 0, 107, rad(-47, -84, 202, '#343746', '#171922', '#0b0c14', '#030409', '#15151c'))
+    dot(0, 0, 103, null, vert(-103, 103, '#ffffff16', '#ffffff03', '#ffffff0d'), 1.4)
+    scope(() => {
+      dot(0, 0, 106)
+      e.c.clip()
+      const rand = rnd(17)
+      for (let i = 0; i < 620; i++) {
+        const a = rand() * TAU,
+          r = 105 * sqrt(rand())
+        const v = 1 + rand() ** 5 * 18
+        glow(cos(a) * r, sin(a) * r, v, rand() > 0.56 ? '#06050e21' : '#b7b2a409')
+      }
+      grain(-110, -110, 220, 220, 0.19)
+    })
+    path('M-106 -14 Q-91 -99 -9 -107 Q-91 -93 -106 -14', '#ffffff48')
   }
   return control(e, {
-    distance: 524,
-    k: 12.1,
-    damp: 0.84,
+    distance: 428,
+    k: 10.7,
+    damp: 0.93,
+    alive: () => true,
     grab(q, d, sound) {
-      sound('touch', 0.5, 1, 5, (e.pos - 0.5) * 0.7)
+      sound('touch', 0.45, 1, 5, (e.pos - 0.5) * 0.6)
     },
     land(p, k, sound) {
-      sound(p ? 'on' : 'off', 0.55 + 0.45 * k, 1, 18, p ? 0.35 : -0.35)
+      sound(p ? 'on' : 'off', 0.55 + 0.4 * k, 1, p ? 15 : [6, 40, 12], p ? 0.3 : -0.3)
     },
     hum(dt, p) {
-      const m = Math.min(1, abs(e.velocity) * 0.34)
-      if (m > 0.02) e.effects.drone('domino-effect', 'roll', 0.1 + 0.36 * m, 0.7 + 0.5 * m, (p - 0.5) * 0.7)
+      const m = Math.min(1, abs(e.velocity) * 0.3)
+      const light = clamp(iris.x)
+      if (m > 0.02) e.effects.drone('total-eclipse', 'slide', 0.36 * m, 0.6 + 0.3 * m, (p - 0.5) * 0.6)
+      e.effects.drone('total-eclipse', 'corona', 0.05 + 0.2 * light, 0.72 + 0.28 * light, -0.3)
     },
     reset(p) {
-      front = p
-      blades.forEach((a, i) => {
-        a.reset(target(p, i))
-        face[i] = p > 0.5
-      })
-      carriage.reset()
+      iris.reset(exposed(p))
     },
-    tick(h, p, props, sound) {
-      front += clamp(p - front, -h * 3.7, h * 3.7)
-      blades.forEach((a, i) => {
-        a.step(h, target(front, i))
-        // The clack belongs to the moment a slat lands flat, not to the roller passing it.
-        if (face[i] !== a.x > 0.93 && (a.x > 0.93 || a.x < 0.07)) {
-          face[i] = a.x > 0.93
-          // Slats landing in the same instant are heard as one.
-          if (e.clock - heard < 0.016) return
-          heard = e.clock
-          sound('slat', 0.26 + Math.min(0.4, abs(a.v) * 0.018), 0.9 + 0.22 * (i / 29) + (face[i] ? 0.05 : -0.04), i % 3 ? 0 : 5, (i - 14.5) / 24)
-        }
-      })
-      carriage.step(h, clamp(e.velocity, -4, 4))
+    tick(h, p) {
+      iris.step(h, exposed(p))
     },
-    moving: () => !!carriage.v || blades.some((a) => a.v),
+    moving: () => !!iris.v,
+    level: (p) => 0.19 * p + 0.13 * exposed(p) + 0.68 * iris.x,
     draw(p, { impact, y }) {
-      shell('alloy', ['#fffdf6', '#e4d9c5', '#b1a18c', '#443a32'])
-      const x = 524 * p - 262
+      shell('graphite', ['#9b9190', '#44414a', '#1b1921', '#05050b'], 1.65)
+      const x = 428 * p - 214,
+        open = exposed(p),
+        shine = clamp(iris.x * 0.69 + 0.31 * open)
+      const cy = y * 6
       clip(() => {
-        rect(-362, -146, 724, 292, vert(-144, 144, '#1b1714', '#90816e', '#403932', '#17120f'))
-        for (let i = 0; i < 30; i++) {
-          const t = blades[i].x,
-            a = t * PI,
-            w = abs(cos(a)) * 22.9,
-            n = abs(sin(a)),
-            red = cos(a) < 0
-          const X = (i - 14.5) * 24.16
-          const k = clamp((abs(X) - 229) / 145)
-          const h = 145 * sqrt(1 - k * k) + 5
-          const base = red
-            ? ['#ff9e74', '#ff562d', '#fc3712', '#df240b', '#be1f0d']
-            : ['#fffefa', '#fffef8', '#f6efe4', '#efe5d3', '#d9cab3']
-          group(
-            X,
-            n * 5,
-            () => {
-              box(-11.6, -h, 23.2, h * 2, 4, '#423429')
-              const left = -w / 2 + sin(a) * 2.4
-              fade(n, () =>
-                box(-11.6, -h, 23.2, h * 2, 3, horiz(-11, 11, '#29160b', '#211007', '#643719')),
-              )
-              box(left - 5 * n, -h, w + 5 * n, 2 * h, 3, vert(-h, h, '#ccb99b', '#8b7961', '#4e3826'))
-              if (w > 1) {
-                box(left, -h, w, h * 2, Math.min(w * 0.3, 5), vert(-h, h, ...base))
-                box(
-                  left,
-                  -h,
-                  w,
-                  h * 2,
-                  4,
-                  horiz(left, left + w, '#fff7', '#fff0', '#fff0', '#21090022'),
-                )
-                line(left + 1, -h + 4, left + 1, h - 5, red ? '#ffc18d' : '#fff', 1.4)
-                const turn = sin(2 * a)
-                fade(n, () => box(left, -h, w, h * 2, 3, turn > 0 ? '#4e1c03ab' : '#fff4baa8'))
-                fade(Math.max(0, -turn), () =>
-                  box(left, -h, w, 2 * h, 3, vert(-h, h, '#fff1', '#fffeb4af', '#fff0', '#fff2')),
-                )
-                fade(clamp(abs(blades[i].v) * 0.11), () =>
-                  line(left + w - 1, -h + 5, left + w - 1, h - 6, '#fff7d5ad', 1),
-                )
-                const tilt = abs(sin((blades[i - 1]?.x || 0) * PI))
-                fade(tilt * 0.56, () =>
-                  box(left, -h, w, 2 * h, 3, horiz(left, left + w, '#49230cb0', '#49230c00')),
-                )
-              }
-            },
-            0,
-            1,
-            1 + n * 0.05,
-          )
-        }
-        stamp('slots', -369, -149, 738, 298, () => {
-          track(-361, -144, 722, 288, 144, 22, 4, 13, '#33170093')
-          box(-357, -140, 714, 280, 140, null, vert(-140, 140, '#25170c66', '#81542e11', '#fff9'), 2)
+        stamp('sky', -363, -146, 726, 292, () => {
+          rect(-364, -146, 728, 292, vert(-144, 144, '#05050a', '#100f18', '#191a28', '#070810'))
+          const rand = rnd(75)
+          for (let i = 0; i < 137; i++) {
+            const X = rand() * 724 - 362,
+              Y = rand() * 288 - 144,
+              r = rand() ** 4
+            dot(X, Y, 0.28 + r * 0.88, 'rgba(255,239,211,' + (0.24 + rand() * 0.6) + ')')
+            if (r > 0.83) glow(X, Y, 6, '#ffc07864')
+          }
         })
-        const l = x * 0.51 + e.hoverX * 45
-        rect(-362, -145, 724, 290, grad(l - 115, -150, l + 80, -92, '#fff0', '#fff7c538', '#fff0'))
-        glow(x + 10, 16, 94, '#2b0c0094', 1.9)
-        glow(x + 4, 0, 76, '#351000c4', 2.08)
+        fade(0.79 - 0.59 * shine, () => {
+          for (const [X, Y, k] of stars) {
+            const a = X - k * (p * 19 - e.hoverX * 3),
+              b = Y + k * (e.hoverY * 4 + cy)
+            const twinkle = 0.72 + 0.28 * sin(e.clock * (1.1 + k) + X)
+            dot(a, b, k * twinkle, '#fff5da')
+            if (k > 1) glow(a, b, 5, '#afa9ff68')
+          }
+        })
+        fade(shine, () => {
+          glow(-207, -6, 640, '#ed6008ce', 0.69)
+          glow(-85, 127, 391, '#ffa23f7a', 0.29)
+        })
+        fade(shine * 0.6, () => glow(154, 117, 482, '#dd48075e', 0.2))
+        const beat = e.clock
+        group(-214, 0, () => {
+          stamp('sun', -221, -180, 442, 360, corona)
+          for (const [i, seedling, turn] of [
+            [0, 91, 0.021],
+            [1, 412, -0.014],
+          ])
+            fade(0.72 + 0.28 * sin(beat * 0.7 + i * 2.4), () =>
+              group(0, 0, () => stamp('streamers' + i, -180, -180, 360, 360, () => streamers(seedling)), beat * turn),
+            )
+          dot(0, 0, 108, rad(-11, -10, 120, '#ffffff', '#fffff4', '#fffaad', '#ffc347'))
+        })
+        fade(shine * 0.72, () => {
+          glow(-207, 0, 257, '#fff280bb')
+          glow(-195, 0, 543, '#ffd1685c', 0.06)
+        })
+        fade(open * 0.71, () => {
+          glow(-98, 0, 107, '#ffb24288')
+          glow(-102, 1, 331, '#fffde46e', 0.031)
+          glow(98 + p * 30, 1, 39, '#ffbc4527')
+        })
         group(
           x,
-          3 * e.press + 5 * y,
+          cy,
           () => {
-            stamp('roller', -85, -146, 170, 302, handle)
-            for (let j = 0; j < 33; j++) {
-              const a = (j * TAU) / 33 + (p * 524) / 46
-              if (cos(a) < 0.02) continue
-              const u = sin(a) * 45
-              fade(cos(a), () => {
-                line(u, -69, u, 69, '#592004a0', 3 * cos(a))
-                line(u + 1.25, -69, u + 1.25, 69, '#fffdd2c9', 1.55 * cos(a))
-              })
-            }
-            glow(-12 + 8 * e.hoverX, -15, 16, '#fff7bb7a', 5.9)
-            glow(-14 + 8 * e.hoverX, -94, 18, '#fffcdf99', 0.62)
-            glow(30, 91, 8, '#ffec9580', 0.81)
+            stamp('moon', -114, -114, 228, 228, lunar)
+            dot(0, 0, 109, null, grad(-105, -20, 83, 43, '#ffdb93', '#d38f423d', '#00000000'), 2.4)
+            fade(1 - open, () => {
+              dot(0, 0, 108, null, vert(-107, 107, '#ffce62', '#fff9c4', '#faac46'), 3.3)
+              dot(0, 0, 109, rad(0, 0, 109, '#ff780000', [0.89, '#ff710000'], '#ff95004a'))
+            })
+            fade(open, () => {
+              dot(0, 0, 107, horiz(-107, 71, '#ff963a63', '#89310017', '#e4944200'))
+              dot(0, 0, 108, null, grad(-107, -19, 12, 34, '#ffffe6', '#ffb8567a', '#ff811600'), 2.1)
+              dot(0, 0, 105, rad(-119, -24, 132, '#ffa53645', '#faa45009', '#ffbf6600'))
+            })
           },
-          -0.02 * carriage.x,
-          1 - e.press * 0.03,
-          1 - impact * 0.06,
+          0,
+          1 - 0.023 * e.press + impact * 0.022,
         )
+        const flash = (1 - ramp(p, 0.001, 0.079)) * (0.75 + 0.25 * e.press)
+        fade(flash, () => {
+          const phase = 0.61 - 0.115 * e.hoverY
+          const xx = -214 - 108 * cos(phase),
+            yy = -108 * sin(phase)
+          glow(xx, yy, 42, '#ff9f25ee')
+          glow(xx, yy, 85, '#ffce728a', 0.06)
+          glow(xx, yy, 15, '#ffffebff')
+          oval(xx, yy, 5, 3, '#fff')
+        })
+        const dx = p * 428,
+          d = Math.hypot(dx, cy),
+          h = sqrt(Math.max(0, 109 ** 2 - d * d * 0.25))
+        fade(ramp(d, 4, 35) * (1 - ramp(d, 182, 218)), () => {
+          const xx = -214 + 0.5 * dx + (h * cy) / d,
+            yy = 0.5 * cy - (h * dx) / d
+          glow(xx, yy, 50, '#ffab38a8')
+          glow(xx, yy, 13, '#fffcc7fa')
+          glow(xx, yy, 98, '#fff5c8c9', 0.025)
+          glow(xx, yy, 26, '#fff4c1b2', 0.16)
+          glow(-214 + 0.5 * dx - (h * cy) / d, 0.5 * cy + (h * dx) / d, 27, '#ffcb6284')
+        })
+        glow(-191, 139, 233, '#ffb84c90', 0.058)
       })
+      lid(0.28, '#08030eb0')
     },
   })
 }

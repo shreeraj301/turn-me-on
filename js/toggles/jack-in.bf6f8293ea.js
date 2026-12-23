@@ -21,7 +21,7 @@ function object(slug, name, face, label, gesture, bounds, palette, size, options
     physical: true,
     direct: true,
     assets: {},
-    sound: false,
+    sound: true,
     fonts: ['24px ' + face],
     ...options,
   }
