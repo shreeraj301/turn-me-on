@@ -1820,6 +1820,7 @@ async function show(next,direction=0,initial=false){
     setInk(next.tile?next.tile.hasAttribute('data-dark'):next.s.bright?!next.value:!!next.value);
     $('.soundControls').hidden=!next.s.sound;
 
+    openCard(false);
     $('#name').textContent=next.s.name;$('#name').dataset.face=next.s.face;
     document.title=next.s.name+' · Turn Me On';
     for(const [el,d] of [[$('#prev'),-1],[$('#next'),1]]){
@@ -2040,4 +2041,35 @@ function saveResources(){
  },120)
 }
 addEventListener('switchready',saveResources);
+// Who made this. The logo rolls over to the name once as the site opens. The signature under the switch name stays, and opens a card of links.
+const card=$('#card'),signature=$('#signature');
+function openCard(open){
+ if(open){
+  // The name takes the typeface of the switch on screen, sized to fill the card.
+  const h=card.querySelector('h2'),face=getComputedStyle($('#name'));
+  h.style.fontFamily=face.fontFamily;h.style.textTransform=face.textTransform;h.style.fontSize='33px';
+  const box=getComputedStyle(card),room=card.clientWidth-parseFloat(box.paddingLeft)*2;
+  h.style.width='max-content';h.style.fontSize=Math.min(38,33*room/h.offsetWidth)+'px';h.style.width=''
+ }
+ card.classList.toggle('shown',open);signature.setAttribute('aria-expanded',open)
+}
+{
+ let rolling;
+ const sign=()=>solo.classList.add('signed');
+ const roll=ms=>{
+  clearTimeout(rolling);solo.classList.add('credited');
+  rolling=setTimeout(()=>{solo.classList.remove('credited');sign()},ms)
+ };
+ $('#maker').onclick=()=>roll(2400);
+ signature.onclick=()=>openCard(!card.classList.contains('shown'));
+ addEventListener('pointerdown',e=>{if(card.classList.contains('shown')&&!card.contains(e.target)&&!signature.contains(e.target))openCard(false)},true);
+ addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||!card.classList.contains('shown'))return;
+  e.stopImmediatePropagation();openCard(false);signature.focus({preventScroll:true})
+ },true);
+ addEventListener('switchready',()=>{
+  if(motion.matches||solo.hidden){sign();return}
+  document.fonts.load('400 20px Spot').catch(()=>{}).then(()=>{rolling=setTimeout(()=>solo.hidden?sign():roll(2800),1500)})
+ },{once:true})
+}
 metrics();setSpeed(1);show(resolve(),0,true);
