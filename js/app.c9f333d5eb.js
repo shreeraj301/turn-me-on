@@ -4,7 +4,7 @@ let texture;
 // Order is editorial. Stable slugs carry state and build the links.
 const modules={
   "aperture": "/js/toggles/aperture.16a44cfa73.js",
-  "black-magic": "/js/toggles/black-magic.2086b37272.js",
+  "black-magic": "/js/toggles/black-magic.822b9d45cf.js",
   "blue-shift": "/js/toggles/blue-shift.06ce254612.js",
   "breeze": "/js/toggles/breeze.417e5c8c7a.js",
   "domino-effect": "/js/toggles/domino-effect.a6c4b18d0c.js",
@@ -19,7 +19,7 @@ const modules={
   "pull-cord": "/js/toggles/pull-cord.28ceff5359.js",
   "second-skin": "/js/toggles/second-skin.9192f66202.js",
   "slow-burn": "/js/toggles/slow-burn.5ba8e3355a.js",
-  "soft-spot": "/js/toggles/soft-spot.52852a03e4.js",
+  "soft-spot": "/js/toggles/soft-spot.07cecaed6e.js",
   "split-flap": "/js/toggles/split-flap.54821cae08.js",
   "test-pattern": "/js/toggles/test-pattern.922dbdc633.js",
   "tidal-lock": "/js/toggles/tidal-lock.7773c67654.js",
@@ -78,8 +78,8 @@ const posters={
     "/images/test-pattern/pose-1.40060071cd.webp"
   ],
   "soft-spot": [
-    "/images/soft-spot/pose-0.514c39dfed.webp",
-    "/images/soft-spot/pose-1.7351d956c5.webp"
+    "/images/soft-spot/pose-0.e71bee426e.webp",
+    "/images/soft-spot/pose-1.a9c33e50f8.webp"
   ],
   "jack-in": [
     "/images/jack-in/pose-0.8d30b43c77.webp",
@@ -102,8 +102,8 @@ const posters={
     "/images/blue-shift/pose-1.f15b6ca1fa.webp"
   ],
   "black-magic": [
-    "/images/black-magic/pose-0.b8304327e7.webp",
-    "/images/black-magic/pose-1.16b9cf281d.webp"
+    "/images/black-magic/pose-0.2633dae8cb.webp",
+    "/images/black-magic/pose-1.4e28c52f59.webp"
   ],
   "under-pressure": [
     "/images/under-pressure/pose-0.0edd62cc49.webp",
