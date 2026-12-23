@@ -1045,3 +1045,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 
 </body>
+
+
+The following fonts are licensed under the SIL Open Font License, Version 1.1, as copied above.
+https://openfontlicense.org
+
+Spot: Copyright 2023 The Caprasimo Project Authors (https://github.com/docrepair-fonts/caprasimo-fonts)
+Jack: Copyright (c) 2011, Sorkin Type Co (www.sorkintype.com) with Reserved Font Name "Krona".
+Breeze: Copyright 2018 The Pacifico Project Authors (https://github.com/googlefonts/Pacifico)
+Flip: Copyright (c) 2011 by Brian J. Bonislawsky DBA Astigmatic (AOETI), with Reserved Font Name "Righteous"
+Burn: Copyright 2022 The PinyonScript Project Authors (https://github.com/SorkinType/Pinyon)
+Shift: Copyright 2022 The Unbounded Project Authors (https://github.com/googlefonts/unbounded)
+Magic: Copyright 2019 The Syne Project Authors (https://gitlab.com/bonjour-monde/fonderie/syne-typeface)
+Press: Copyright (c) 2015 Jonny Pinhorn (jonpinhorn.typedesign@gmail.com) (Shrikhand)
+Skin: Copyright 2019 The Manrope Project Authors (https://github.com/googlefonts/manrope)
+Domino: Copyright 2016 The Alfa Slab One Project Authors, with Reserved Font Name "Alfa Slab".
+Eclipse: Copyright 2020 The Bodoni Moda Project Authors (https://github.com/indestructible-type/Bodoni)
+Lock: Copyright 2011 The Poiret One Project Authors (https://github.com/alexeiva/poiretone)

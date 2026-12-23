@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="edition" content="r18i">
-<link rel="preload" href="/js/app.121788e17a.js?v=r18i" as="script">
+<meta name="edition" content="r18j">
+<link rel="preload" href="/js/app.f1cdd0520d.js?v=r18j" as="script">
 <script>
  const edition=document.querySelector('meta[name=edition]').content;
  const route=location.hash.match(/^#\/toggle\/([a-z0-9-]+)$/)?.[1];
@@ -30,11 +30,11 @@
 <meta name="twitter:description" content="A growing collection of tactile switches. Slide, pull, flip and twist them on.">
 <meta name="twitter:image" content="https://turn-me-on.shreerajnarwade.com/og.png">
 <title>Turn Me On</title>
-<link rel="icon" type="image/svg+xml" href="/brand/icons/favicon.svg?v=r18i">
-<link rel="apple-touch-icon" href="/brand/icons/app.svg?v=r18i">
-<link rel="preload" as="style" href="/css/app.css?v=r18i">
+<link rel="icon" type="image/svg+xml" href="/brand/icons/favicon.svg?v=r18j">
+<link rel="apple-touch-icon" href="/brand/icons/app.svg?v=r18j">
+<link rel="preload" as="style" href="/css/app.css?v=r18j">
 <style>
-@font-face{font-family:Sans;font-weight:400;src:url(/fonts/Sans-400.e00ddcba3d.woff2?v=r18i) format('woff2');}
+@font-face{font-family:Sans;font-weight:400;src:url(/fonts/Sans-400.e00ddcba3d.woff2?v=r18j) format('woff2');}
 html[data-starting] :is(#solo,#collection,#announce){visibility:hidden!important}
 #opening{position:fixed;inset:0;z-index:12;display:grid;place-items:center;pointer-events:none;background:#f4f1e9;color:rgb(16 15 14 / .6)}
 #opening .imprint{position:relative;width:clamp(56px,7vw,96px)}
@@ -107,11 +107,11 @@ const startup=(()=>{
  return {painted,cancel}
 })();
 </script>
-<link rel="stylesheet" href="/css/app.css?v=r18i">
+<link rel="stylesheet" href="/css/app.css?v=r18j">
 <noscript>
   <style>#opening,#solo,#collection,#announce{display:none!important}</style>
   <main id="still" class="paper surround" aria-label="Turn Me On">
-    <header class="top"><img class="brand" alt="Turn Me On" src="/brand/logo/header-primary.svg?v=r18i" draggable="false"></header>
+    <header class="top"><img class="brand" alt="Turn Me On" src="/brand/logo/header-primary.svg?v=r18j" draggable="false"></header>
     <div class="rest"><svg xmlns="http://www.w3.org/2000/svg" viewBox="1531 28 626 351" aria-hidden="true">
 
 <g id="still-On" fill="#EF190E" transform="translate(0 0)">
@@ -124,14 +124,14 @@ const startup=(()=>{
   </main>
 </noscript>
 <main class="paper surround" id="recovery" hidden aria-labelledby="stalled">
-  <header class="top"><img class="brand" alt="Turn Me On" src="/brand/logo/header-primary.svg?v=r18i" draggable="false">
+  <header class="top"><img class="brand" alt="Turn Me On" src="/brand/logo/header-primary.svg?v=r18j" draggable="false">
     <button type="button" class="return" id="retry" aria-describedby="stalled">Try again</button>
   </header>
   <div class="relic">
-    <img alt="" decoding="sync" draggable="false" data-src="/images/states/96b4e769350f.fdd6c73528.webp?v=r18i">
-    <img alt="" decoding="sync" draggable="false" data-src="/images/states/fracture.f5f1e92955.webp?v=r18i">
+    <img alt="" decoding="sync" draggable="false" data-src="/images/states/96b4e769350f.fdd6c73528.webp?v=r18j">
+    <img alt="" decoding="sync" draggable="false" data-src="/images/states/fracture.f5f1e92955.webp?v=r18j">
     <div class="jam-dial" aria-hidden="true">
-      <img alt="" decoding="sync" draggable="false" data-src="/images/states/bead.2c04f168e9.webp?v=r18i">
+      <img alt="" decoding="sync" draggable="false" data-src="/images/states/bead.2c04f168e9.webp?v=r18j">
     </div>
     <button class="jam-hit" type="button" aria-label="Try the jammed switch. Stuck halfway."></button>
   </div>
@@ -336,8 +336,8 @@ function focusRecovery(retry){
 <main id="solo" aria-labelledby="name">
   <header class="top">
     <div class="brand" role="img" aria-label="Turn Me On">
-      <img class="day" alt="" src="/brand/logo/header-primary.svg?v=r18i" draggable="false">
-      <img class="night" alt="" src="/brand/logo/header-reverse.svg?v=r18i" draggable="false">
+      <img class="day" alt="" src="/brand/logo/header-primary.svg?v=r18j" draggable="false">
+      <img class="night" alt="" src="/brand/logo/header-reverse.svg?v=r18j" draggable="false">
     </div>
     <a id="all" href="#/all" aria-keyshortcuts="G">All toggles</a>
     <button id="full" type="button" aria-label="Enter fullscreen" aria-keyshortcuts="F"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="M3 9V4Q3 3 4 3H9M15 3H20Q21 3 21 4V9M21 15V20Q21 21 20 21H15M9 21H4Q3 21 3 20V15"/></svg></button>
@@ -373,8 +373,9 @@ function focusRecovery(retry){
   </div>
 </template>
 <div id="announce" class="sr" role="status"></div>
-<script src="/js/app.121788e17a.js?v=r18i" onerror="recoverSwitch(Error('Engine unavailable'))"></script>
+<script src="/js/app.f1cdd0520d.js?v=r18j" onerror="recoverSwitch(Error('Engine unavailable'))"></script>
 <!-- Round six. Additional Freesound recordings, CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/ . Trimmed, filtered, layered, retuned and mixed with the credited recordings above. Evening meadow ambience by ali.g https://freesound.org/people/ali.g/sounds/855326/ | Pull Chain Light Switch on/off (variations) by ericnorcross81 https://freesound.org/people/ericnorcross81/sounds/573222/ | TV, CRT, turning on off, static, click (2012).wav by TRP https://freesound.org/people/TRP/sounds/616850/ | Plastic Blinds by VithorMoraes https://freesound.org/people/VithorMoraes/sounds/391356/ | Crunch by qubodup https://freesound.org/people/qubodup/sounds/816237/ -->
+<!-- Soft Spot, Jack In, Breeze, Flip Side, Slow Burn, Blue Shift, Black Magic, Under Pressure, Second Skin, Domino Effect, Total Eclipse and Tidal Lock use OLPC Berklee Sound Library recordings by Berklee College of Music, CC BY 3.0, https://github.com/Tonejs/audio/tree/master/berklee , cut, filtered, retuned, layered and looped, with parts rendered by Earshot, https://github.com/Leonxlnx/earshot . File list in README.md. -->
 <!-- Button Sounds by Josh Comeau, Copyright (c) 2026-present Josh Comeau, MIT license, https://github.com/joshwcomeau/button-sounds . Selected takes trimmed, levelled and resampled for the page controls and small mechanical clicks. -->
 </body>
 </html>

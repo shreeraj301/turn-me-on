@@ -4,16 +4,28 @@ let texture;
 // Order is editorial. Stable slugs carry state and build the links.
 const modules={
   "aperture": "/js/toggles/aperture.16a44cfa73.js",
+  "black-magic": "/js/toggles/black-magic.f92ca39c8f.js",
+  "blue-shift": "/js/toggles/blue-shift.48dfac5f0a.js",
+  "breeze": "/js/toggles/breeze.365c3ea700.js",
+  "domino-effect": "/js/toggles/domino-effect.61deb13be2.js",
   "first-kiss": "/js/toggles/first-kiss.3cd95aafc4.js",
+  "flip-side": "/js/toggles/flip-side.7ee99b3758.js",
+  "jack-in": "/js/toggles/jack-in.807a9dd2a0.js",
   "living-tide": "/js/toggles/living-tide.ed6e0fa2ab.js",
   "moonfold": "/js/toggles/moonfold.f8b9dc64d4.js",
   "needle-drop": "/js/toggles/needle-drop.009a22e11e.js",
   "paper-valley": "/js/toggles/paper-valley.72e83a94bb.js",
   "pop-up": "/js/toggles/pop-up.5ba29faa20.js",
   "pull-cord": "/js/toggles/pull-cord.28ceff5359.js",
+  "second-skin": "/js/toggles/second-skin.476c4fdc60.js",
+  "slow-burn": "/js/toggles/slow-burn.b577cc6bb6.js",
+  "soft-spot": "/js/toggles/soft-spot.d5646b754c.js",
   "split-flap": "/js/toggles/split-flap.54821cae08.js",
   "test-pattern": "/js/toggles/test-pattern.922dbdc633.js",
+  "tidal-lock": "/js/toggles/tidal-lock.11ca01f174.js",
+  "total-eclipse": "/js/toggles/total-eclipse.9f44d00be1.js",
   "under-cover": "/js/toggles/under-cover.2c362bd986.js",
+  "under-pressure": "/js/toggles/under-pressure.3c552500de.js",
   "window-seat": "/js/toggles/window-seat.3d2ea3b4e3.js"
 };
 const posters={
@@ -64,6 +76,54 @@ const posters={
   "test-pattern": [
     "/images/test-pattern/pose-0.73f9c16758.webp",
     "/images/test-pattern/pose-1.40060071cd.webp"
+  ],
+  "soft-spot": [
+    "/images/soft-spot/pose-0.514c39dfed.webp",
+    "/images/soft-spot/pose-1.7351d956c5.webp"
+  ],
+  "jack-in": [
+    "/images/jack-in/pose-0.8d30b43c77.webp",
+    "/images/jack-in/pose-1.7517bb8931.webp"
+  ],
+  "breeze": [
+    "/images/breeze/pose-0.7c4067b4ad.webp",
+    "/images/breeze/pose-1.6ccb4c6126.webp"
+  ],
+  "flip-side": [
+    "/images/flip-side/pose-0.b1e6293de0.webp",
+    "/images/flip-side/pose-1.eff9c70af5.webp"
+  ],
+  "slow-burn": [
+    "/images/slow-burn/pose-0.741f9747d3.webp",
+    "/images/slow-burn/pose-1.a4e0091743.webp"
+  ],
+  "blue-shift": [
+    "/images/blue-shift/pose-0.2dfb9aec10.webp",
+    "/images/blue-shift/pose-1.f15b6ca1fa.webp"
+  ],
+  "black-magic": [
+    "/images/black-magic/pose-0.b8304327e7.webp",
+    "/images/black-magic/pose-1.16b9cf281d.webp"
+  ],
+  "under-pressure": [
+    "/images/under-pressure/pose-0.0edd62cc49.webp",
+    "/images/under-pressure/pose-1.4985d32a50.webp"
+  ],
+  "second-skin": [
+    "/images/second-skin/pose-0.61fa8044a2.webp",
+    "/images/second-skin/pose-1.d9460062fb.webp"
+  ],
+  "domino-effect": [
+    "/images/domino-effect/pose-0.e66ede00d8.webp",
+    "/images/domino-effect/pose-1.7c3fc522c4.webp"
+  ],
+  "total-eclipse": [
+    "/images/total-eclipse/pose-0.7590fc486f.webp",
+    "/images/total-eclipse/pose-1.1da80d3a06.webp"
+  ],
+  "tidal-lock": [
+    "/images/tidal-lock/pose-0.c0ff44cfda.webp",
+    "/images/tidal-lock/pose-1.8e6bc62a70.webp"
   ]
 };
 const catalog=[
@@ -80,12 +140,20 @@ const catalog=[
   "Split Flap"
  ],
  [
+  "jack-in",
+  "Jack In"
+ ],
+ [
   "living-tide",
   "Living Tide"
  ],
  [
   "aperture",
   "Aperture"
+ ],
+ [
+  "total-eclipse",
+  "Total Eclipse"
  ],
  [
   "moonfold",
@@ -96,12 +164,28 @@ const catalog=[
   "Needle Drop"
  ],
  [
+  "breeze",
+  "Breeze"
+ ],
+ [
   "window-seat",
   "Window Seat"
  ],
  [
+  "black-magic",
+  "Black Magic"
+ ],
+ [
   "test-pattern",
   "Test Pattern"
+ ],
+ [
+  "soft-spot",
+  "Soft Spot"
+ ],
+ [
+  "blue-shift",
+  "Blue Shift"
  ],
  [
   "under-cover",
@@ -110,6 +194,30 @@ const catalog=[
  [
   "pop-up",
   "Pop Up"
+ ],
+ [
+  "second-skin",
+  "Second Skin"
+ ],
+ [
+  "slow-burn",
+  "Slow Burn"
+ ],
+ [
+  "domino-effect",
+  "Domino Effect"
+ ],
+ [
+  "under-pressure",
+  "Under Pressure"
+ ],
+ [
+  "flip-side",
+  "Flip Side"
+ ],
+ [
+  "tidal-lock",
+  "Tidal Lock"
  ],
  [
   "first-kiss",
@@ -202,7 +310,19 @@ const effects=(()=>{
   "turntable": "audio/turntable.69c06d7b26.json",
   "lens": "audio/lens.c78883c8ae.json",
   "zipper": "audio/zipper.ab67c2b005.json",
-  "jelly": "audio/jelly.54b17e6b9b.json"
+  "jelly": "audio/jelly.54b17e6b9b.json",
+  "black-magic": "audio/black-magic.c1f692b4c9.json",
+  "blue-shift": "audio/blue-shift.23a58ba143.json",
+  "breeze": "audio/breeze.3e1bc30daa.json",
+  "domino-effect": "audio/domino-effect.bfb2d11e6e.json",
+  "flip-side": "audio/flip-side.0a01a439a9.json",
+  "jack-in": "audio/jack-in.3b02c52ab7.json",
+  "second-skin": "audio/second-skin.55bd792514.json",
+  "slow-burn": "audio/slow-burn.7ee612a678.json",
+  "soft-spot": "audio/soft-spot.44f25fded4.json",
+  "tidal-lock": "audio/tidal-lock.b61e08b42d.json",
+  "total-eclipse": "audio/total-eclipse.0434fff476.json",
+  "under-pressure": "audio/under-pressure.e5ceb5356a.json"
 };
  const loading=new Map();
  function prepare(model){
@@ -907,7 +1027,40 @@ const effects=(()=>{
    if(!audible()||!CLICKS[name])return;
    try{play(pick('k_'+name+'_',CLICKS[name]),level,pan,.985+Math.random()*.03,false,'ui')}catch{}
  }
- return {click,setGrid(v){gridQuiet=!!v;if(gridQuiet)silence()},arm,foleyFrame,measure,journey,prepare,follow(...args){try{follow(...args)}catch{}},zipTap(...args){try{zipTap(...args)}catch{}},unlock,hide,contact,bead,latch,bubble,flow,wall,silence,quietWater}
+ // Recorded parts for the switches in audio/<slug>.json. Each part has several takes ('slug/part.0', 'slug/part.1').
+ // Built beside the locked clicks: nothing here touches CLICKS, LAYERS or click().
+ const takes=new Map(),drones=new Map();
+ function takeCount(id){
+   let n=takes.get(id);
+   if(!n){n=0;while(samples[id+'.'+n])n++;if(n)takes.set(id,n)}
+   return n
+ }
+ function foley(owner,part,level=.5,pan=0,pitch=1,touch=0){
+   if(touch)pulse(touch,Array.isArray(touch)||touch>=10);
+   if(!audible()||ctx.state!=='running'||selected?.s.model!==owner)return;
+   const id=owner+'/'+part,n=takeCount(id);
+   if(!n)return;
+   play(n>1?pick(id+'.',n):id+'.0',Math.min(1.1,level),Math.max(-.7,Math.min(.7,pan)),pitch*(.975+.05*Math.random()),false,owner)
+ }
+ // A continuous part. The mechanism asks for it on every frame; when it stops asking, the sound fades on the audio clock.
+ function drone(owner,part,level,rate=1,pan=0){
+   if(!audible()||ctx.state!=='running'||selected?.s.model!==owner||level<.002)return;
+   const id=owner+'/'+part+'.0',t=ctx.currentTime;
+   if(!samples[id])return;
+   let d=drones.get(id);
+   if(!d||!voices.has(d.v)){
+     const v=play(id,1,pan,rate,true,owner);
+     if(!v)return;
+     d={v};drones.set(id,d)
+   }
+   const p=d.v.vol.gain;
+   gate(p,t);p.setTargetAtTime(level,t,.045);p.setTargetAtTime(0,t+.14,.07);
+   target(d.v.src.playbackRate,rate,.05);
+   if(d.v.pan)target(d.v.pan.pan,pan,.04);
+   clearTimeout(d.stop);
+   d.stop=setTimeout(()=>{retire(d.v,.05);drones.delete(id)},700)
+ }
+ return {foley,drone,click,setGrid(v){gridQuiet=!!v;if(gridQuiet)silence()},arm,foleyFrame,measure,journey,prepare,follow(...args){try{follow(...args)}catch{}},zipTap(...args){try{zipTap(...args)}catch{}},unlock,hide,contact,bead,latch,bubble,flow,wall,silence,quietWater}
 })();
 
 const images=new Map(),active=new Set(),queue=new Map(),controllers=new Map(),residents=new Set(),resting=new Set();
@@ -1050,7 +1203,9 @@ function surroundings(s,v,p){
   wall=[0,1,2].slice(0,s.twilight?3:2).map(n=>{
    const el=buffer(640,424);
    c=el.getContext('2d',{alpha:false});
-   if(n===1){
+   if(n===0&&s.darkRoom){
+    rect(0,0,640,424,rad(242,184,420,'#31303a','#181a23','#0c1018'))
+   }else if(n===1){
     rect(0,0,640,424,rad(281,150,408,'#'+s.glow,'#'+s.night));
     rect(0,0,640,424,grad(0,0,512,424,'#a4b2ff08','#0604071a'))
    }else if(n===2){
@@ -1152,7 +1307,7 @@ function frame(time){
   art.style.transform='rotateX('+(-hoverY*tilt).toFixed(3)+'deg) rotateY('+(hoverX*tilt).toFixed(3)+'deg) scale('+(1-press*.006).toFixed(4)+')'
  }else art.style.transform='';
  if(abs(v-prevt)>.0003||dirty||pos===goal&&prevt!==v){
-  if((v>.47)!==(prevt>.47)||dirty){root.toggleAttribute('data-dark',v>.47);if(selected===item)setInk(v>.47)}
+  if((v>.47)!==(prevt>.47)||dirty){const dark=!!s.darkRoom||v>.47;root.toggleAttribute('data-dark',dark);if(selected===item)setInk(dark)}
   prevt=v
  }
  surroundings(s,v,raw);
@@ -1406,7 +1561,7 @@ function register(entry,index){
       if(s.handleY)this.grip.style.top=((s.handleY[0]-s.handleY[1]*this.value-s.bounds[1])/s.bounds[3]+.5)*100+'%';
     },
     fallback(){
-      const dark=s.bright?!this.value:!!this.value;
+      const dark=!!s.darkRoom||(s.bright?!this.value:!!this.value);
       this.tile.style.setProperty('--paint','#'+(dark?s.night:s.day));
       this.tile.toggleAttribute('data-dark',dark);
     },
@@ -1420,6 +1575,7 @@ function register(entry,index){
         }else if(phone){
           span=Math.min((W-Math.max(20,W*.066))*s.phone*1000/w,
             Math.max(60,2*Math.min(cy-reserve,H-cy-reserve))*1000/(h+(s.hanging?42:24)));
+          if(W>H&&s.landscape)span*=s.landscape/s.phone;
           if(W>H&&s.hanging)span=Math.min(span,H*1.18);
         }else{
           // The locked board was captured on a 1440 x 900 stage.

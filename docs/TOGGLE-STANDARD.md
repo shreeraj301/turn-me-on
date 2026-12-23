@@ -131,6 +131,18 @@ Copy this into the pull request or commit description.
 | Living Tide | Drag the waterline fast, reverse sharply and release. The water keeps sloshing while the jellyfish pushes gently against the current. |
 | Aperture | Turn the ring slowly through its stops. Blades, reflections and exposure respond together. |
 | Moonfold | Sweep slowly, pause half folded, reverse. Paper, ribs and tassel each respond naturally. |
+| Soft Spot | Press slowly. The dome dents under the finger, then pops through all at once. |
+| Jack In | Each gold ring clicks past the contact, the lamp stutters twice and holds. |
+| Breeze | The blades take their time, and two paper streamers show the air before you hear it. |
+| Flip Side | The rocker resists, snaps, and the neon catches on the second try. |
+| Slow Burn | Hold it halfway and it is a dimmer. Let go and the filament keeps warming through red, amber and white. |
+| Blue Shift | Flick it and the droplet stretches, sheds a bead and swallows it again. |
+| Black Magic | Move the pointer near it and the spikes reach for you. |
+| Under Pressure | Drag fast and the bubble leaves smaller ones behind in the syrup. |
+| Second Skin | The dome presses in where you touch and the sheet drags behind it. |
+| Domino Effect | The roller passes and the slats fall one after another behind it. |
+| Total Eclipse | The diamond of light at the edge, then the whole sun. |
+| Tidal Lock | Reverse quickly. The water keeps going after the piston stops. |
 
 ## 9. Polish backlog for the existing toggles
 
