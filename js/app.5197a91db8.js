@@ -292,6 +292,7 @@ const effects=(()=>{
      };
      if(window.requestIdleCallback)window.requestIdleCallback(warm,{timeout:350});else setTimeout(warm,36)
     }
+    if(!cabin.timer)cabin.timer=setInterval(cabinTick,250);
     if(ctx.state!=='running')ctx.resume().catch(()=>{})
    }catch{prefs.audio=false;sync()}
  }
@@ -302,7 +303,6 @@ const effects=(()=>{
     "fan": "audio/fan.5ac849556d.json",
   "valley": "audio/valley.b2a5fc6fb8.json",
   "television": "audio/television.dc54849938.json",
-  "pendants": "audio/pendants.21c42ae6e2.json",
   "lamp": "audio/lamp.23f753885d.json",
   "windowSeat": "audio/windowSeat.85f03bbf62.json",
   "flap": "audio/flap.4a1c3d8ef1.json",
@@ -312,16 +312,18 @@ const effects=(()=>{
   "zipper": "audio/zipper.ab67c2b005.json",
   "jelly": "audio/jelly.54b17e6b9b.json",
   "black-magic": "audio/black-magic.c1f692b4c9.json",
-  "blue-shift": "audio/blue-shift.23a58ba143.json",
+  "blue-shift": "audio/blue-shift.c698e9d34a.json",
   "breeze": "audio/breeze.3e1bc30daa.json",
+  "cabin": "audio/cabin.84b6716790.json",
   "domino-effect": "audio/domino-effect.bfb2d11e6e.json",
   "flip-side": "audio/flip-side.0a01a439a9.json",
-  "jack-in": "audio/jack-in.3b02c52ab7.json",
-  "second-skin": "audio/second-skin.55bd792514.json",
+  "jack-in": "audio/jack-in.1927a0f78e.json",
+  "pendants": "audio/pendants.a68779a42e.json",
+  "second-skin": "audio/second-skin.792bab2587.json",
   "slow-burn": "audio/slow-burn.7ee612a678.json",
   "soft-spot": "audio/soft-spot.44f25fded4.json",
   "tidal-lock": "audio/tidal-lock.b61e08b42d.json",
-  "total-eclipse": "audio/total-eclipse.0434fff476.json",
+  "total-eclipse": "audio/total-eclipse.c93cadf6ee.json",
   "under-pressure": "audio/under-pressure.e5ceb5356a.json"
 };
  const loading=new Map();
@@ -329,6 +331,7 @@ const effects=(()=>{
    if(!prefs.audio||!Context)return;
    const urls=[banks[model],'audio/clicks.fd0db711f8.json'];
    if(model==='jelly')urls.push('audio/samples.477f3d631e.json');
+   if(model==='windowSeat'&&banks.cabin)urls.push(banks.cabin);
    for(const url of urls){
      if(!url||loading.has(url))continue;
      const task=fetch('/'+url+'?v='+edition).then(r=>{
@@ -389,7 +392,7 @@ const effects=(()=>{
   // A pair is two ordinary mono PCM keys, joined only for the recordings with
  // useful stereo information. Keep the centre gain of the mono panner.
  const pairs=new Map(),motionLayers=new Map();
- const materials=new Set(['valley','flap','fan','lamp','windowSeat','television','toast','pendants']);
+ const materials=new Set(['valley','flap','fan','lamp','windowSeat','television','toast']);
  let instrument=null;
  function recording(k){
    if(!k.startsWith('r5')||!samples[k+'_R'])return bufferOf(k);
@@ -494,6 +497,7 @@ const effects=(()=>{
      pendingHits.push({key,g,x,pitch})
  }
  function foleyFrame(k,p,dt,hand,read){
+   if(k==='windowSeat')cabin.open=p;
    if(!mode()||!six.has(k)||instrument!==k||!audible()||ctx.state!=='running')return;
    const a=takeState,hits=pendingHits,b=read?.()||[],old=a.prior;
    pendingHits=[];a.prior=b;
@@ -797,7 +801,7 @@ const effects=(()=>{
    if(!owner||owner==='zipper')clearZip();
    if(!owner||last?.k===owner)last=null;
    if(!owner||owner==='tide')quietWater();
-   for(const v of voices)if(!owner||v.owner===owner)retire(v);
+   for(const v of voices)if(v.owner==='cabin'?false:!owner||v.owner===owner)retire(v);
    if(!owner&&prefs.touch)vibrate(0)
  }
   const ctl=$('#feel');
@@ -1006,6 +1010,10 @@ const effects=(()=>{
    if(!audible())return;
    const layer=LAYERS[owner+':'+key];
    if(layer)click(layer[0],layer[1]*Math.min(1.2,strength),pan);
+   if(owner==='pendants'){
+     if(key==='join'||key==='break')foley(owner,key==='join'?'on':'off',.62+.38*Math.min(1,strength),pan);
+     return
+   }
    if(materials.has(owner))return material(owner,key,strength,pan,pitch,vibrate);
    if(owner==='zipper'&&samples.co1){
      if(motion.matches)take('hardware',.16,pan,1.23);else if(key==='stop')zipStop(pan);
@@ -1059,6 +1067,30 @@ const effects=(()=>{
    if(d.v.pan)target(d.v.pan.pan,pan,.04);
    clearTimeout(d.stop);
    d.stop=setTimeout(()=>{retire(d.v,.05);drones.delete(id)},700)
+ }
+ // The cabin around Window Seat. A quiet bed that opens up with the shade, and one small event at a time.
+ const cabin={open:1,beds:null,next:0,last:'',timer:0};
+ const EVENTS={ding:3,belt:2,cup:2,page:2,murmur:3,crew:1,bump:1};
+ function cabinTick(){
+   const here=audible()&&ctx.state==='running'&&selected?.s.model==='windowSeat'&&takeCount('cabin/low');
+   if(!here){
+     if(cabin.beds){for(const v of voices)if(v.owner==='cabin')retire(v,.9);cabin.beds=null}
+     return
+   }
+   const t=ctx.currentTime,open=Math.min(1,Math.max(0,cabin.open));
+   if(!cabin.beds||!voices.has(cabin.beds.low)){
+     cabin.beds={low:play('cabin/low.0',1,0,1,true,'cabin'),air:takeCount('cabin/air')?play('cabin/air.0',1,0,1,true,'cabin'):null};
+     cabin.next=t+5+4*Math.random();cabin.last=''
+   }
+   if(cabin.beds.low)target(cabin.beds.low.vol.gain,.44+.08*open,.7);
+   if(cabin.beds.air)target(cabin.beds.air.vol.gain,.07+.24*open,.35);
+   if(t<cabin.next)return;
+   const pool=Object.keys(EVENTS).filter(k=>k!==cabin.last&&takeCount('cabin/'+k));
+   let n=pool.reduce((s,k)=>s+EVENTS[k],0)*Math.random(),pickd=pool[0];
+   for(const k of pool){n-=EVENTS[k];if(n<=0){pickd=k;break}}
+   const c=takeCount('cabin/'+pickd),v=play('cabin/'+pickd+'.'+Math.floor(Math.random()*c),1,pickd==='ding'||pickd==='bump'?0:(Math.random()-.5)*.9,.98+.04*Math.random(),false,'cabin');
+   if(v)v.lock=true;
+   cabin.last=pickd;cabin.next=t+(v?.src.buffer.duration||0)+12+13*Math.random()
  }
  return {foley,drone,click,setGrid(v){gridQuiet=!!v;if(gridQuiet)silence()},arm,foleyFrame,measure,journey,prepare,follow(...args){try{follow(...args)}catch{}},zipTap(...args){try{zipTap(...args)}catch{}},unlock,hide,contact,bead,latch,bubble,flow,wall,silence,quietWater}
 })();
