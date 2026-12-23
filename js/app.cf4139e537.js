@@ -301,7 +301,7 @@ const effects=(()=>{
  const audible=()=>!gridQuiet&&prefs.audio&&prefs.volume>0&&!document.hidden&&ctx&&ctx.state!=='closed';
  const banks={
     "fan": "audio/fan.5ac849556d.json",
-  "valley": "audio/valley.b2a5fc6fb8.json",
+  "valley": "audio/valley.d46c3f79cf.json",
   "television": "audio/television.dc54849938.json",
   "lamp": "audio/lamp.23f753885d.json",
   "windowSeat": "audio/windowSeat.85f03bbf62.json",
@@ -392,7 +392,7 @@ const effects=(()=>{
   // A pair is two ordinary mono PCM keys, joined only for the recordings with
  // useful stereo information. Keep the centre gain of the mono panner.
  const pairs=new Map(),motionLayers=new Map();
- const materials=new Set(['valley','flap','fan','lamp','windowSeat','television','toast']);
+ const materials=new Set(['flap','fan','lamp','windowSeat','television','toast']);
  let instrument=null;
  function recording(k){
    if(!k.startsWith('r5')||!samples[k+'_R'])return bufferOf(k);
@@ -407,7 +407,7 @@ const effects=(()=>{
    pairs.set(k,buf);return buf
  }
  // R6 audio observers and envelopes.
- let measureData=null,paperTravel=0,twilight=0,callUsed=false,callAfter=0,phase=new Map();
+ let measureData=null,phase=new Map();
  function measure(speed,near,legacy,x,auto){measureData={speed,x}}
  const mode=()=>3;
  const bound=x=>Math.min(1,Math.max(0,x));
@@ -432,34 +432,9 @@ const effects=(()=>{
    e.time=t;clearTimeout(e.stop);
    e.stop=setTimeout(()=>finishLayer(id,e),540)
  }
- function landscape(p,d,dt,hand){
-   const t=ctx.currentTime,spd=Math.abs(d)/dt,a=bound(spd/3.3),f=.16+1.02*Math.sqrt(a),x=(p-.5)*.57;
-   const smooth=(l,h)=>{const z=bound((p-l)/(h-l));return z*z*(3-2*z)};
-   const k=smooth(.31,.885),amber=Math.sin(Math.PI*smooth(.13,.84))**1.55,blue=smooth(.5,.91);
-   const day=(1-k)*(1-.65*amber),field=.069*(.4+.6*f)*(1-.27*amber)/Math.sqrt(Math.max(1,day+blue+amber));
-   fabric('weft',f*(d>0?.54:.13),.89+.15*a,x);
-   fabric('warp',f*(d>0?.11:.53),.76+.2*a,x);
-   fabric('felt',f*.29,.86+.19*a,x*.73);
-   if(mode()<2)return;
-   fabric('leaves',field*Math.sqrt(day),1,-.26,true);
-   fabric('amber',field*Math.sqrt(amber),1,.08,true);
-   fabric('meadow',field*Math.sqrt(blue)*.86,1,.29,true);
-   paperTravel+=dt;
-   twilight=amber>.72?twilight+dt:0;
-   if(mode()===3&&hand&&!callUsed&&t>callAfter&&spd<.82&&((p<.32&&paperTravel>.11)||twilight>.18)){
-     callUsed=true;callAfter=t+2.4;
-     play(pick('v6song',6),p<.32?.061:.041,p<.32?-.42:.36,1,false,'valley')
-   }
- }
  function quietR6(v,t=.018){
    if(!voices.has(v))return;
    retire(v,t)
- }
- function seatPaper(g,x,pitch){
-   for(const [id,e] of motionLayers){
-     clearTimeout(e.stop);quietR6(e.v,/leaves|meadow|amber/.test(id)?.102:.013);motionLayers.delete(id)
-   }
-   play(pick('v6stop',6),.97*g,x,pitch*(.985+Math.random()*.03),false,'valley')
  }
  function jewel(u,x=0,banded=false,match=false){
    const i=pick('clasps',6).slice(-1),z=banded?Math.round(u*2):u*2;
@@ -498,6 +473,7 @@ const effects=(()=>{
  }
  function foleyFrame(k,p,dt,hand,read){
    if(k==='windowSeat')cabin.open=p;
+   if(k==='valley')return valleyFrame(p,dt);
    if(!mode()||!six.has(k)||instrument!==k||!audible()||ctx.state!=='running')return;
    const a=takeState,hits=pendingHits,b=read?.()||[],old=a.prior;
    pendingHits=[];a.prior=b;
@@ -608,7 +584,7 @@ const effects=(()=>{
  }
 
  function arm(k,p,read){
-   paperTravel=twilight=0;callUsed=false;measureData=null;
+   measureData=null;
    if(!materials.has(k)||selected?.s.model!==k)return;
    silence(k);beginTake(k,p,read);foleyPosition=p;closingTube=seat=tripped=false;
    if(prefs.audio&&!document.hidden)instrument=k
@@ -677,7 +653,7 @@ const effects=(()=>{
  }
   let foleyPosition=0,closingTube=false,seat=false,tripped=false;
  function journey(k,p,dt,hand,light){
-   if(mode()&&six.has(k))return;
+   if(k==='valley'||mode()&&six.has(k))return;
    if(k!==instrument||!audible()||ctx.state!=='running'||motion.matches)return;
    if(k==='television'){
      if(closingTube&&light<.68){
@@ -689,13 +665,9 @@ const effects=(()=>{
    const d=p-foleyPosition,old=foleyPosition;
    foleyPosition=p;
    if(seat||Math.abs(d)<.00005)return;
-   if(mode()&&k==='valley'){if(Math.abs(d)/dt>.008&&p>.003&&p<.997)landscape(p,d,dt,hand);return}
    const dir=d>0,x=(p-.5)*.51,velocity=Math.abs(d)/dt,a=Math.min(1,velocity/3);
    if(velocity<.019)return;
    const f=.12+.88*Math.sqrt(a);
-   if(k==='valley'&&p>.003&&p<.997)
-     rub(k,[dir?'paper':'paperBack',f*.6,.91+.12*a,x],['wood',f*.38,.82+.18*a,x],
-        ['dusk',hand&&a<.26?.048*Math.sin(Math.PI*p)**5:0,1,-.28,.012]);
    if(k==='windowSeat'&&p>.006&&p<.994)
      rub(k,[dir?'up':'down',f*(dir?.55:.61),.87+.15*a,x*.22],['rail',f*.29,.82+.2*a,0],['cabin',f*(.086+.08*p),1,0,.011]);
    if(k==='toast'&&dir&&p<.91)rub(k,['rack',f*.55,.88+.13*a,.15]);
@@ -709,7 +681,6 @@ const effects=(()=>{
  function material(k,key,g,x,pitch,vibrate){
    if(mode()&&six.has(k))return mark(k,key,g,x,pitch);
    if(k!==instrument)return;
-   if(mode()&&k==='valley'&&key==='porcelain'){seat=true;seatPaper(g,x,pitch);return}
    if(mode()&&k==='pendants'&&(key==='join'||key==='break')){seat=true;hush();clasp(key,g);return}
    const hit=(n,l,r=1,p=x)=>strike(k,n,l*g,p,r);
    switch(key){
@@ -1014,6 +985,7 @@ const effects=(()=>{
      if(key==='join'||key==='break')foley(owner,key==='join'?'on':'off',.62+.38*Math.min(1,strength),pan);
      return
    }
+   if(owner==='valley')return valleyTouch(key,strength,pan);
    if(materials.has(owner))return material(owner,key,strength,pan,pitch,vibrate);
    if(owner==='zipper'&&samples.co1){
      if(motion.matches)take('hardware',.16,pan,1.23);else if(key==='stop')zipStop(pan);
@@ -1067,6 +1039,37 @@ const effects=(()=>{
    if(d.v.pan)target(d.v.pan.pan,pan,.04);
    clearTimeout(d.stop);
    d.stop=setTimeout(()=>{retire(d.v,.05);drones.delete(id)},700)
+ }
+ // Paper Valley. Cut paper on the switch, a lakeside around it: birds and small water by day, crickets and an owl by night.
+ const vale={p:null,until:0,owl:0,level:0};
+ function valleyTouch(key,strength,pan){
+   if(!audible()||ctx.state!=='running'||selected?.s.model!=='valley')return;
+   if(key==='unseat')return foley('valley','a-touch',1,pan);
+   if(key!=='porcelain')return;
+   const night=motion.matches?selected.value<.5:pan>0,t=ctx.currentTime;
+   for(const l of ['a','c'])foley('valley',l+(night?'-on':'-off'),.707*(.8+.25*Math.min(1,strength)),pan);
+   vale.until=t+7;
+   if(night&&t>vale.owl){
+     vale.owl=t+9;
+     play('valley/c-owl.'+Math.floor(Math.random()*takeCount('valley/c-owl')),1,.34,.97+.05*Math.random(),false,'valley',1.1)
+   }
+ }
+ function valleyFrame(p,dt){
+   const old=vale.p,t=ctx?.currentTime||0;vale.p=p;
+   if(old===null||!audible()||ctx.state!=='running'||motion.matches)return;
+   const d=p-old,spd=Math.abs(d)/Math.max(.001,dt);
+   if(spd>.015&&Math.abs(d)<.5&&p>.003&&p<.997){
+     const a=Math.min(1,spd/3);
+     drone('valley','a-slide',(.12+.88*Math.sqrt(a))*.9,.86+.24*a,(p-.5)*.57);
+     vale.until=Math.max(vale.until,t+4)
+   }
+   // The place lingers for a few seconds after the sun stops, then goes quiet.
+   if(t<vale.until){
+     const l=Math.min(1,(vale.until-t)/3),x=Math.min(1,Math.max(0,(p-.3)/.6)),k=x*x*(3-2*x);
+     vale.level+=(l-vale.level)*Math.min(1,dt*(l>vale.level?2.2:6));
+     drone('valley','c-day',vale.level*Math.cos(k*Math.PI/2),1,-.2);
+     drone('valley','c-night',vale.level*Math.sin(k*Math.PI/2),1,.2)
+   }else vale.level=0
  }
  // The cabin around Window Seat. A quiet bed that opens up with the shade, and one small event at a time.
  const cabin={open:1,beds:null,next:0,last:'',timer:0};

@@ -50,8 +50,7 @@ Updated 24 Dec 2026. Every switch is live with sound, so the first round of work
 
 1. Test on a real iPhone and a real Android phone: sound, vibration, and how smooth Black Magic is, since it is the heaviest switch to draw.
 2. Listen on speakers and headphones, and fix any switch that sits too loud or too quiet.
-3. Ask Shreeraj about the README lines that are out of date (sound "on the way", the magnet recordings). The copy is his.
-4. Add new switches using the [toggle standard](TOGGLE-STANDARD.md) and the [ideas list](TOGGLE-IDEAS.md).
+3. Add new switches using the [toggle standard](TOGGLE-STANDARD.md) and the [ideas list](TOGGLE-IDEAS.md).
 
 The older work list is kept in [NEXT-ROUND.md](NEXT-ROUND.md) for reference.
 
@@ -69,3 +68,4 @@ Use `feat: add a new switch, handle with care` for a new toggle.
 - 24 Dec: Black Magic and Soft Spot were redrawn by Codex for Shreeraj and merged. They are whole modules, so the shared helpers sit inside them. When Black Magic is on, a near pointer lifts one smooth swell, never spikes.
 - 24 Dec: Shreeraj chose sounds by ear from three options each. Jack In: Into the amp. Total Eclipse: Breath. Blue Shift: Bloop. Second Skin: Heavy sand. First Kiss: Ceramic and brass (replaces the magnet clicks). Black Magic: Thick oil. Soft Spot: Deep pop and Rubber squish mixed. Window Seat: Busy flight, a quiet cabin that opens up with the shade, plus one small event every 12 to 25 seconds (ding, belt, cup, page, murmur, muffled announcement, turbulence). The cabin lives in `cabin` and `cabinTick` in the app script, plays from `audio/cabin.*.json`, only with sound on and only while Window Seat is open. It never touches the locked shade click.
 - 24 Dec: all of the above pushed to main and live. Every switch has sound. Edition r18j.
+- 24 Dec: Paper Valley's sound was redone from scratch. Shreeraj chose Cut paper and Lakeside mixed, from four options. The parts are `a-*` (paper) and `c-*` (lakeside) in `audio/valley.*.json`, played by `valleyTouch` and `valleyFrame` in the app script. The older R5 and R6 Paper Valley recordings are no longer used.
