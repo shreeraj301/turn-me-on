@@ -1522,6 +1522,7 @@ function rememberPose(item){
   try{sessionStorage.setItem(poseKey,JSON.stringify([...poses]))}catch{}
 }
 function setInk(dark){
+  if(rail.run&&!rail.run.inked&&rail.run.a===selected){rail.run.ink=dark;return}
   solo.toggleAttribute('data-dark',dark);
   if(selected)$('meta[name="theme-color"]').content='#'+(dark?selected.s.night:selected.s.day);
 }
@@ -1556,7 +1557,7 @@ function register(entry,index){
       const sw=tile.querySelector('.switch'),link=tile.querySelector('.open');
       tile.dataset.slug=s.slug;
 
-      if(!selected){
+      if(!selected||this.peek){
       const preview=new Image();preview.className='poster';preview.alt='';preview.setAttribute('aria-hidden','true');
        preview.src=posters[s.slug][this.value]+'?v='+edition;
        preview.onerror=()=>preview.remove();
@@ -1600,8 +1601,7 @@ function register(entry,index){
       this.tile.style.setProperty('--paint','#'+(dark?s.night:s.day));
       this.tile.toggleAttribute('data-dark',dark);
     },
-    layout(){
-      const big=this===selected;
+    layout(big=this===selected){
       const [,y,w,h]=s.bounds;
       let span,center;
       if(big){
@@ -1628,6 +1628,15 @@ function register(entry,index){
       this.span=span;
       this.engine?.size();
     },
+    // On stage as a still picture, before the switch itself is drawn.
+    place(){
+      this.peek=true;this.mount();this.peek=false;
+      if(this.tile.parentElement!==soloStage)soloStage.append(this.tile);
+      this.describe();this.layout(true);
+      // A press that lands before the switch is drawn is kept, not lost.
+      this.early=false;this.sw.onclick=()=>this.press()
+    },
+    press(){if(this.engine)this.engine.pressButton();else this.early=!this.early},
     update(visible=true){
 
       if(!s.create){
@@ -1678,7 +1687,7 @@ function metrics(){
   const land=W>H,css=getComputedStyle(safe);
   const inset=n=>parseFloat(css.getPropertyValue('--s'+n))||0;
   const [t,b,l,r]=['t','b','l','r'].map(inset);
-  cy=(H+t-b)*.5;
+  cy=(H+t-b)*.5-(phone&&!land?31:0); // Upright phones make room for the rocker.
   const pad=land?Math.max(26,Math.max(l,r)+10):clampTo(W*.055,16,27);
   const top=Math.max(t+24,land?Math.min(35,H*.106):clampTo(H*.061,36,52));
   const bottom=Math.max(b+23,land?Math.min(34,H*.105):clampTo(H*.063,38,56));
@@ -1775,6 +1784,136 @@ function animateTile(it,rect,from,to,entering){
   faces[0].onfinish=()=>{if(transition===faces)stopTransition()};
 }
 
+// Moving between switches. Each switch rides a rail: the one leaving and the one arriving share a single spring,
+// so a tap, a flick and an interrupted move all carry their speed on. The spring is solved up front and handed to the
+// compositor as keyframes, which keeps it smooth while the arriving switch is being drawn for the first time.
+const rail={run:null,guest:null,hand:null,warmed:new Map(),
+  span:()=>W*(phone?1.1:.86),
+  at(x,v,t){
+    const w=13.4,z=.8,k=z*w,q=w*Math.sqrt(1-z*z),b=(v+k*x)/q,e=Math.exp(-k*t),c=Math.cos(q*t),s=Math.sin(q*t);
+    return [e*(x*c+b*s),e*((b*q-k*x)*c-(x*q+k*b)*s)]
+  },
+  pose(it,x,v=0){
+    const S=this.span(),t=clampTo(x/S,-1.3,1.3),base='translate(-50%,-50%) translateX('+x.toFixed(2)+'px) ',kind=it.s.stageClass;
+    if(kind==='jackLead')return base;
+    // Anything on a cord swings from its ceiling mount. Everything else turns away like a page of a display case.
+    if(kind==='cord'||kind==='pair')return base+'translateY(-90%) rotate('+clampTo(v/S*1.35,-9,9).toFixed(3)+'deg) translateY(90%)';
+    return base+'perspective(1300px) rotateY('+(-30*t).toFixed(3)+'deg) scale('+(1-.15*Math.abs(t)).toFixed(4)+')'
+  },
+  // a settles at rest. b stays one span behind it, on the side a came from, and is let go at the end.
+  start(a,b,d,x,v=0){
+    const S=this.span(),T=.72,N=48,A=[],B=[];
+    for(let i=0;i<=N;i++){
+      const [o,u]=i===N?[0,0]:this.at(x,v,T*i/N);
+      A.push({transform:this.pose(a,o,u)});B.push({transform:this.pose(b,o-d*S,u)})
+    }
+    const time={duration:T*1000/speed,fill:'both',easing:'linear'},run=this.run={a,b,d,x,v,T,rate:speed,t0:performance.now(),done:false,faded:false};
+    a.tile.classList.add('moving');b.tile.classList.add('moving');b.tile.inert=true;
+    soloStage.style.background=b.tile.style.getPropertyValue('--paint');
+    run.anims=[a.stage.animate(A,time),b.stage.animate(B,time)];
+    if(a.tile.classList.contains('arriving')){
+      // The new room's colour starts at once. Its light and texture follow when the switch has painted them.
+      run.anims.push(a.tile.animate([{opacity:0},{opacity:1}],{duration:400/speed,delay:40/speed,easing:'cubic-bezier(.4,0,.2,1)',fill:'both',pseudoElement:'::before'}));
+      run.ink=!!a.s.darkRoom||(a.s.bright?!a.value:!!a.value)
+    }else run.inked=true;
+    solo.classList.add('gliding');
+    const watch=()=>{
+      if(this.run!==run)return;
+      const age=(performance.now()-run.t0)*run.rate/1000;
+      if(!run.faded&&(a.ready||a.tile.querySelector('.unavailable'))){
+        run.faded=true;run.lit=age;
+        if(a.tile.classList.contains('arriving')){
+          a.tile.classList.remove('arriving');
+          run.anims.push(a.tile.querySelector('.field').animate([{opacity:0},{opacity:1}],{duration:360/speed,easing:'cubic-bezier(.4,0,.2,1)',fill:'backwards'}))
+        }
+      }
+      // Text and logo change once the new room is half in, so they are never dark on dark.
+      if(!run.inked&&age>=.13){run.inked=true;setInk(run.ink)}
+      if(age>=T&&run.faded&&age>=run.lit+.36||age>6)this.end();else requestAnimationFrame(watch)
+    };
+    requestAnimationFrame(watch)
+  },
+  // Stop where we are. Returns the offset and speed of the switch that was arriving.
+  take(){
+    const run=this.run;if(!run)return [0,0];
+    this.run=null;if(!run.inked&&run.a===selected)setInk(run.ink);
+    const now=this.at(run.x,run.v,Math.min(run.T,(performance.now()-run.t0)*run.rate/1000));
+    run.anims.forEach(m=>m.cancel());
+    this.drop(run.b);
+    run.a.tile?.classList.remove('moving','arriving');solo.classList.remove('gliding');soloStage.style.background='';
+    return now
+  },
+  drop(it){if(it&&it!==selected)it.release()},
+  end(){
+    if(this.guest){this.drop(this.guest);this.guest=null}
+    if(selected?.stage){selected.stage.style.transform='';if(!this.run)selected.tile.classList.remove('moving')}
+    if(this.run){this.take();this.warm()}
+  },
+  drag(dx){
+    const x=this.base+dx,d=x<0?1:-1,near=adjacent(selected,d),S=this.span();
+    if(this.guest!==near){
+      this.drop(this.guest);this.guest=null;
+      if(near.s.create&&near!==selected){near.place();near.tile.classList.add('moving','arriving');near.tile.inert=true;this.guest=near}
+    }
+    const o=this.guest?x:x*.35;
+    soloStage.style.background=selected.tile.style.getPropertyValue('--paint');selected.tile.classList.add('moving');
+    selected.stage.style.transform=this.pose(selected,o);
+    if(this.guest)this.guest.stage.style.transform=this.pose(this.guest,o+d*S);
+    return [o,d]
+  },
+  drift(o,d,v){ // Let go too early: glide back.
+    const g=this.guest;this.guest=null;selected.stage.style.transform='';
+    if(g){g.stage.style.transform='';this.start(selected,g,-d,o,v)}
+    else{
+      selected.tile.classList.remove('moving');
+      selected.stage.animate(Array.from({length:31},(_,i)=>({transform:this.pose(selected,i===30?0:this.at(o,v,.72*i/30)[0])})),{duration:720/speed})
+    }
+  },
+  // Fetch the next-door switches ahead of time, so there is something to slide in.
+  warm(){
+    clearTimeout(this.later);
+    this.later=setTimeout(()=>{
+      if(!selected||navigator.connection?.saveData)return;
+      const near=[adjacent(selected,1),adjacent(selected,-1)];
+      for(const [it,urls] of this.warmed)if(!near.includes(it)&&it!==selected){urls.forEach(release);this.warmed.delete(it)}
+      for(const it of near)it.load().then(()=>{
+        if(this.warmed.has(it))return;
+        const urls=Object.values(it.s.assets);this.warmed.set(it,urls);
+        for(const url of urls)acquire(url).ready.catch(()=>{});
+        for(const p of posters[it.s.slug])new Image().src=p+'?v='+edition;
+        document.fonts.load('400 24px '+it.s.face).catch(()=>{})
+      }).catch(()=>{})
+    },260)
+  }
+};
+// The title turns over like the logo does: up for the next switch, down for the one before.
+let turned;
+function turnTitle(it,d,moving){
+  const h=$('#name');turned?.();
+  const was=moving?h.cloneNode(true):null;
+  h.textContent=it.s.name;h.dataset.face=it.s.face;
+  if(!was)return;
+  was.removeAttribute('id');was.removeAttribute('aria-live');was.setAttribute('aria-hidden','true');was.className='was';h.before(was);
+  const from=p=>'perspective(500px) translateY('+p*74+'%) rotateX('+-p*78+'deg)',rate=1/speed;
+  const out=was.animate([{transform:from(0),opacity:1},{transform:from(-d),opacity:0}],{duration:170*rate,easing:'cubic-bezier(.4,0,.7,.4)',fill:'forwards'});
+  const into=h.animate([{transform:from(d),opacity:0},{opacity:1,offset:.4},{transform:from(0),opacity:1}],{duration:520*rate,delay:90*rate,easing:'cubic-bezier(.2,1.12,.32,1)',fill:'backwards'});
+  turned=()=>{turned=null;was.remove();into.cancel()};
+  out.onfinish=()=>was.remove()
+}
+// The rocker. It tips under the finger, springs back past level, and a glint runs across it the way you are going.
+const rocker=$('#rocker .paddle');
+function tip(d){rocker.classList.toggle('left',d<0);rocker.classList.toggle('right',d>0)}
+function rock(d){
+  tip(d);clearTimeout(rock.t);rock.t=setTimeout(()=>tip(0),90);
+  if(motion.matches||!phone)return;
+  const [a,b]=d>0?['-110%','110%']:['110%','-110%'];
+  rocker.animate([{transform:'translateX('+a+')',opacity:0},{opacity:1,offset:.35},{transform:'translateX('+b+')',opacity:0}],{duration:620,delay:60,easing:'cubic-bezier(.3,.6,.3,1)',pseudoElement:'::after'})
+}
+for(const [id,d] of [['#prev',-1],['#next',1]]){
+  $(id).addEventListener('pointerdown',e=>{if(e.button===0){clearTimeout(rock.t);tip(d)}});
+  for(const end of ['pointerup','pointercancel','pointerleave'])$(id).addEventListener(end,()=>tip(0))
+}
+
 let serial=0,opened=false;
 function unavailable(host,name,retry){
  const button=document.createElement('button');button.className='unavailable';
@@ -1804,6 +1943,15 @@ async function show(next,direction=0,initial=false){
   initial=initial||!opened;opened=true;
   stopTransition();resetInput();effects.hide();
   const old=selected,keep=document.activeElement;
+  const moving=!!(old&&next&&!initial&&!motion.matches);
+  let ride=[0,0];
+  if(moving){
+    if(!direction){const n=(next.index-old.index+items.length)%items.length;direction=n<=items.length/2?1:-1}
+    ride=rail.hand||rail.take();rail.hand=null;
+    if(rail.guest!==next)rail.drop(rail.guest);
+    rail.guest=null;
+    old.stage.style.transform='';old.tile.classList.remove('moving')
+  }else rail.end();
   const target=next||old;
   const source=target?.stage?.getBoundingClientRect();
   const rect=next?.slot.getBoundingClientRect();
@@ -1816,29 +1964,32 @@ async function show(next,direction=0,initial=false){
     solo.hidden=false;
     if(initial||old||motion.matches)collection.hidden=true;
     lastHero=next;
-    if(old)old.release();
-    setInk(next.tile?next.tile.hasAttribute('data-dark'):next.s.bright?!next.value:!!next.value);
+    if(old){if(moving)old.engine?.show(false);else old.release()}
+    // While moving, the ink waits for the arriving switch to paint its room.
+    if(!moving)setInk(next.tile?next.tile.hasAttribute('data-dark'):next.s.bright?!next.value:!!next.value);
     $('.soundControls').hidden=!next.s.sound;
 
     openCard(false);
-    $('#name').textContent=next.s.name;$('#name').dataset.face=next.s.face;
+    turnTitle(next,direction,moving);
     document.title=next.s.name+' · Turn Me On';
     for(const [el,d] of [[$('#prev'),-1],[$('#next'),1]]){
       const other=adjacent(next,d);
       el.href=pathFor(other);el.hidden=items.length<2;
       el.setAttribute('aria-label',(d===1?'Next':'Previous')+' toggle, '+other.s.name);
     }
-    next.update();
+    if(moving){
+      next.place();next.tile.inert=false;next.stage.style.transform='';next.tile.classList.add('arriving');
+      rail.start(next,old,direction,clampTo(ride[0],-rail.span()*.9,rail.span()*.9)+direction*rail.span(),ride[1]);
+      rock(direction);
+      const draw=()=>{if(selected!==next||next.engine)return;next.update();if(next.early){next.early=false;next.press()}};
+      if(document.hidden)draw();else requestAnimationFrame(()=>requestAnimationFrame(draw))
+    }else{next.update();rail.warm()}
     if(!old&&!initial&&!motion.matches&&source?.width){
       animateTile(next,rect,source,next.stage.getBoundingClientRect(),true);
-    }else if(old&&!motion.matches){
-      const shift=(direction||1)*Math.min(W*.065,76);
-      next.stage.animate([{translate:shift+'px',opacity:.2},{translate:'0px',opacity:1}],
-        {duration:300,easing:'cubic-bezier(.2,.78,.2,1)'});
     }
     if(!transition){
       collection.hidden=true;
-      for(const it of [...residents])if(it!==next)it.release();
+      for(const it of [...residents])if(it!==next&&it!==rail.run?.b)it.release();
     }
     if(!initial&&keyed&&keep!==$('#prev')&&keep!==$('#next'))focus(next.sw);
   }else{
@@ -1952,17 +2103,38 @@ gallery.addEventListener('pointerup',e=>{
 });
 for(const type of ['pointercancel','lostpointercapture']){
   gallery.addEventListener(type,e=>taps.delete(e.pointerId));
-  soloStage.addEventListener(type,e=>{if(swipe?.id===e.pointerId)swipe=null});
+  soloStage.addEventListener(type,e=>{if(swipe?.id===e.pointerId){const s=swipe;swipe=null;if(s.at)rail.drift(...s.at,0)}});
 }
 soloStage.addEventListener('pointerdown',e=>{
   if(!e.isPrimary||e.button!==0||held()||e.target.closest('.switch,.unavailable')){swipe=null;return}
-  swipe={x:e.clientX,y:e.clientY,id:e.pointerId,t:e.timeStamp};
+  swipe={x:e.clientX,y:e.clientY,id:e.pointerId,t:e.timeStamp,trail:[]};
   try{soloStage.setPointerCapture(e.pointerId)}catch{}
+});
+// The switch follows the finger, with its neighbour coming in behind it.
+soloStage.addEventListener('pointermove',e=>{
+  const s=swipe;
+  if(!s||s.id!==e.pointerId||s.still||clean||motion.matches)return;
+  const dx=e.clientX-s.x,dy=e.clientY-s.y;
+  if(!s.at){
+    if(Math.hypot(dx,dy)<9)return;
+    if(Math.abs(dx)<Math.abs(dy)*1.2){s.still=true;return}
+    [rail.base]=rail.take();s.x+=Math.sign(dx)*9;effects.silence()
+  }
+  s.trail.push([e.timeStamp,e.clientX]);
+  while(s.trail.length>2&&e.timeStamp-s.trail[0][0]>90)s.trail.shift();
+  s.at=rail.drag(e.clientX-s.x)
 });
 soloStage.addEventListener('pointerup',e=>{
   if(!swipe||swipe.id!==e.pointerId)return;
   const s=swipe;swipe=null;
   const dx=e.clientX-s.x,dy=e.clientY-s.y;
+  if(s.at){
+    const [t,x]=s.trail[0],[o,d]=s.at,late=e.timeStamp-s.trail.at(-1)[0]>90;
+    const v=late?0:clampTo((e.clientX-x)/Math.max(16,e.timeStamp-t)*1000,-3200,3200);
+    if(v*d<-260||Math.abs(o)>W*.24&&v*d<120){rail.hand=[o,v];navigate(adjacent(selected,d),d)}
+    else rail.drift(o,d,v);
+    return
+  }
   if(Math.abs(dx)>clampTo(W*.115,36,70)&&Math.abs(dx)>Math.abs(dy)*1.4&&e.timeStamp-s.t<850)browse(dx<0?1:-1);
   else if(clean&&Math.hypot(dx,dy)<8)leaveFullscreen();
 });
@@ -2010,11 +2182,11 @@ document.addEventListener('keydown',e=>{
   else if(key==='f'){e.preventDefault();if(clean)leaveFullscreen();else enterFullscreen()}
   else if(key===' '||(key==='enter'&&e.target===document.body)){
     if(e.target.closest('#full,#pace'))return;
-    e.preventDefault();selected.engine?.pressButton();
+    e.preventDefault();selected.press();
   }
 });
 function resize(){
-  stopTransition();resetInput();
+  rail.end();stopTransition();resetInput();
   const was=!selected&&Math.floor(collection.scrollTop/row)*columns;
   metrics();
   if(selected)selected.layout();
@@ -2068,6 +2240,7 @@ function openCard(open){
   e.stopImmediatePropagation();openCard(false);signature.focus({preventScroll:true})
  },true);
  addEventListener('switchready',()=>{
+  solo.classList.add('entering');setTimeout(()=>solo.classList.remove('entering'),1100);
   if(motion.matches||solo.hidden){sign();return}
   document.fonts.load('400 20px Spot').catch(()=>{}).then(()=>{rolling=setTimeout(()=>solo.hidden?sign():roll(2800),1500)})
  },{once:true})

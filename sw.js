@@ -1,5 +1,5 @@
 'use strict';
-const edition='r18k',prefix='turn-me-on-',version=prefix+edition;
+const edition='r18l',prefix='turn-me-on-',version=prefix+edition;
 const origin=self.location.origin,home=origin+'/';
 const returned=new Set();
 function asset(url){
@@ -20,7 +20,7 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(version);
  await storePage(cache,await fetch(home,{cache:'no-cache'}));
  if(!await cache.match(home))throw Error('Wrong edition');
- for(const resource of ['css/app.css','js/app.87788eeab0.js','fonts/Sans-400.e00ddcba3d.woff2','fonts/Sans-700.06342ef0fa.woff2']){
+ for(const resource of ['css/app.css','js/app.9fd9815ceb.js','fonts/Sans-400.e00ddcba3d.woff2','fonts/Sans-700.06342ef0fa.woff2']){
   await remember(cache,home+resource+'?v='+edition)
  }
 })()));
