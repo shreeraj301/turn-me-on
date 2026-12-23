@@ -46,10 +46,14 @@ Split on 17 Dec 2026. `index.html` is about 110 KB. Fingerprinted files live in 
 
 ## Next
 
-The full work list is in [NEXT-ROUND.md](NEXT-ROUND.md). In short: one JS file per switch, finish Window Seat at night, full review of the new batch, sound for the original switches.
+Updated 24 Dec 2026. Every switch is live with sound, so the first round of work is done.
 
-1. Extend sound to the remaining switches.
-2. Add new switches using the [toggle standard](TOGGLE-STANDARD.md).
+1. Test on a real iPhone and a real Android phone: sound, vibration, and how smooth Black Magic is, since it is the heaviest switch to draw.
+2. Listen on speakers and headphones, and fix any switch that sits too loud or too quiet.
+3. Ask Shreeraj about the README lines that are out of date (sound "on the way", the magnet recordings). The copy is his.
+4. Add new switches using the [toggle standard](TOGGLE-STANDARD.md) and the [ideas list](TOGGLE-IDEAS.md).
+
+The older work list is kept in [NEXT-ROUND.md](NEXT-ROUND.md) for reference.
 
 ## Conventions
 
@@ -63,4 +67,5 @@ Use `feat: add a new switch, handle with care` for a new toggle.
 - The recorded clicks are locked (see AGENTS.md).
 - 23 Dec: twelve switches added from Shreeraj's one-prompt batch, then refined: Soft Spot, Jack In, Breeze, Flip Side, Slow Burn, Blue Shift, Black Magic, Under Pressure, Second Skin, Domino Effect, Total Eclipse, Tidal Lock. Seven share one capsule template on purpose, to show how many ways it can be used. Do not "fix" the repetition. Each module carries its own copy of the shared helpers. Sound: `audio/<slug>.json`, played through `effects.foley` (contacts, several takes) and `effects.drone` (continuous parts that fade when the mechanism stops asking). Haptics are vibration patterns on the same calls. The locked clicks are untouched. Total Eclipse uses `darkRoom`, so its field and ink stay dark in both states. Edition r18j. Not yet tested: real iPhone and Android, physical vibration, listening on speakers.
 - 24 Dec: Black Magic and Soft Spot were redrawn by Codex for Shreeraj and merged. They are whole modules, so the shared helpers sit inside them. When Black Magic is on, a near pointer lifts one smooth swell, never spikes.
-- 24 Dec: Shreeraj chose sounds by ear from three options each. Jack In: Into the amp. Total Eclipse: Breath. Blue Shift: Bloop. Second Skin: Heavy sand. First Kiss: Ceramic and brass (replaces the magnet clicks). Black Magic: Thick oil. Soft Spot: Deep pop and Rubber squish mixed. Window Seat: Busy flight, a quiet cabin that opens up with the shade, plus one small event every 12 to 25 seconds (ding, belt, cup, page, murmur, muffled announcement, turbulence). The cabin lives in `cabin` and `cabinTick` in the app script, plays from `audio/cabin.*.json`, only with sound on and only while Window Seat is open. It never touches the locked shade click. Still to come: new looks and sounds for Black Magic and Soft Spot.
+- 24 Dec: Shreeraj chose sounds by ear from three options each. Jack In: Into the amp. Total Eclipse: Breath. Blue Shift: Bloop. Second Skin: Heavy sand. First Kiss: Ceramic and brass (replaces the magnet clicks). Black Magic: Thick oil. Soft Spot: Deep pop and Rubber squish mixed. Window Seat: Busy flight, a quiet cabin that opens up with the shade, plus one small event every 12 to 25 seconds (ding, belt, cup, page, murmur, muffled announcement, turbulence). The cabin lives in `cabin` and `cabinTick` in the app script, plays from `audio/cabin.*.json`, only with sound on and only while Window Seat is open. It never touches the locked shade click.
+- 24 Dec: all of the above pushed to main and live. Every switch has sound. Edition r18j.
