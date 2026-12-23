@@ -311,7 +311,7 @@ const effects=(()=>{
   "lens": "audio/lens.c78883c8ae.json",
   "zipper": "audio/zipper.ab67c2b005.json",
   "jelly": "audio/jelly.54b17e6b9b.json",
-  "black-magic": "audio/black-magic.c1f692b4c9.json",
+  "black-magic": "audio/black-magic.b6c6d30450.json",
   "blue-shift": "audio/blue-shift.c698e9d34a.json",
   "breeze": "audio/breeze.3e1bc30daa.json",
   "cabin": "audio/cabin.84b6716790.json",
@@ -321,7 +321,7 @@ const effects=(()=>{
   "pendants": "audio/pendants.a68779a42e.json",
   "second-skin": "audio/second-skin.792bab2587.json",
   "slow-burn": "audio/slow-burn.7ee612a678.json",
-  "soft-spot": "audio/soft-spot.44f25fded4.json",
+  "soft-spot": "audio/soft-spot.e854ff8fea.json",
   "tidal-lock": "audio/tidal-lock.b61e08b42d.json",
   "total-eclipse": "audio/total-eclipse.c93cadf6ee.json",
   "under-pressure": "audio/under-pressure.e5ceb5356a.json"
