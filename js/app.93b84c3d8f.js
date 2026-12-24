@@ -1886,6 +1886,20 @@ const rail={run:null,guest:null,hand:null,warmed:new Map(),
     },260)
   }
 };
+// The browser tab wears the switch on screen. It waits for the move to settle, so browsing past does not load icons.
+let tab;
+function setTab(name,wait=0){
+  clearTimeout(tab);
+  tab=setTimeout(()=>{
+    const now=tab,img=new Image();
+    img.onload=()=>{
+      if(now!==tab)return;
+      const [icon,...rest]=document.querySelectorAll('link[rel="icon"]');
+      rest.forEach(el=>el.remove());icon.removeAttribute('sizes');icon.type='image/png';icon.href=img.src
+    };
+    img.src='/brand/tabs/'+name+'.png?v='+edition
+  },wait)
+}
 // The title turns over like the logo does: up for the next switch, down for the one before.
 let turned;
 function turnTitle(it,d,moving){
@@ -1972,6 +1986,7 @@ async function show(next,direction=0,initial=false){
     openCard(false);
     turnTitle(next,direction,moving);
     document.title=next.s.name+' · Turn Me On';
+    setTab(next.s.slug,moving?900/speed:0);
     for(const [el,d] of [[$('#prev'),-1],[$('#next'),1]]){
       const other=adjacent(next,d);
       el.href=pathFor(other);el.hidden=items.length<2;
@@ -1994,6 +2009,7 @@ async function show(next,direction=0,initial=false){
     if(!initial&&keyed&&keep!==$('#prev')&&keep!==$('#next'))focus(next.sw);
   }else{
     document.title='All toggles · Turn Me On';
+    setTab('all');
     collection.hidden=false;solo.hidden=true;
     collection.scrollTop=scrollY0;
     const back=anchor||old||items[0];

@@ -6,7 +6,7 @@ Foreplay for people who care about easing curves.
 
 **[turn-me-on.shreerajnarwade.com](https://turn-me-on.shreerajnarwade.com)**
 
-![Turn Me On](og.png)
+![Turn Me On](og.jpg)
 
 The name is a promise, and the promise is a switch. Turn Me On is a growing collection of tactile toggles that behave like real things, with weight, resistance and a satisfying finish. Slide a sun across a mountain valley, pull a lamp cord, twist a lens aperture open. Go on. Touch one.
 
@@ -43,7 +43,8 @@ Changes ship like this:
 | `audio/` | Sound sample bank, fetched only when sound is switched on |
 | `404.html` | The taped switch, fully self-contained |
 | `sw.js` | Offline support |
-| `og.png` | Share card |
+| `og.jpg` | Share card |
+| `favicon.ico`, `apple-touch-icon.png` | Main tab icon for older browsers, and the phone home screen icon |
 | `brand/` | Kinetic Serif logo, icons and the identity guide |
 | `docs/STATE.md` | Where things stand and what's next |
 | `docs/history/` | Brief, decisions and lessons from the first version |

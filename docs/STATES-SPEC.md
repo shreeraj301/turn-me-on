@@ -154,7 +154,7 @@ Build in this order. Each state gets its own commit.
 **Build:**
 - `sw.js` in the repo root, registered from `index.html`.
 - **Network first** for `index.html` and `/`, falling back to cache. New toggles must always show up when online.
-- Cache first for `og.png` and anything in `brand/`.
+- Cache first for `og.jpg` and anything in `brand/`.
 - Version the cache name and delete old caches on `activate`.
 - In `vercel.json`, serve `sw.js` with `Cache-Control: no-cache` so updates are picked up.
 
